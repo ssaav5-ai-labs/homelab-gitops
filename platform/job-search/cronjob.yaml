@@ -69,7 +69,7 @@ spec:
                     - ALL
           containers:
             - name: triage
-              image: ghcr.io/ssaav5-ai-labs/job-search:sha-830e327@sha256:f2937370b93e2f2cc35aba4d06b0c05f89e3c22653dbbba1a4fe9d6f595ecb27
+              image: ghcr.io/ssaav5-ai-labs/job-search:sha-988c463@sha256:1aa966bd5d3abb7452011c17ba360b756592cb12d0c6a24e55876eab52633db6
               command: ["python", "-m", "job_search.triage"]
               env:
                 - name: LAB_GATEWAY_URL

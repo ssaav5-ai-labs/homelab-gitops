@@ -1,0 +1,168 @@
+# One-off re-assessment of every alert in the last 30 days (TRIAGE_BACKFILL).
+# Writes career-vault job-search/digests/<date>-backfill.md; Hermes does not post it.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: job-triage-backfill
+  namespace: career
+spec:
+  # Manual only: kubectl -n career create job backfill-<n> --from=cronjob/job-triage-backfill
+  suspend: true
+  schedule: "0 7 * * *"
+  timeZone: Europe/Dublin
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 1800
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            app: job-triage
+        spec:
+          serviceAccountName: job-search
+          securityContext:
+            fsGroup: 10001
+            supplementalGroups:
+              - 10001
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: git-sync
+              image: registry.k8s.io/git-sync/git-sync:v4.8.0
+              args:
+                - --repo=git@github.com:ssaav5/career-vault.git
+                - --ref=main
+                - --root=/vault
+                - --link=current
+                - --one-time
+                - --ssh
+                - --ssh-key-file=/etc/vault-keys/id_ro
+                - --ssh-known-hosts-file=/etc/ssh/known_hosts
+              env:
+                - name: GIT_CONFIG_COUNT
+                  value: "1"
+                - name: GIT_CONFIG_KEY_0
+                  value: safe.directory
+                - name: GIT_CONFIG_VALUE_0
+                  value: "*"
+              volumeMounts:
+                - name: vault
+                  mountPath: /vault
+                - name: vault-ro-key
+                  mountPath: /etc/vault-keys/id_ro
+                  subPath: id_ro
+                  readOnly: true
+                - name: known-hosts
+                  mountPath: /etc/ssh/known_hosts
+                  subPath: known_hosts
+                  readOnly: true
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 48Mi
+                limits:
+                  memory: 160Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                runAsNonRoot: true
+                runAsUser: 65533
+                capabilities:
+                  drop:
+                    - ALL
+          containers:
+            - name: triage
+              image: ghcr.io/ssaav5-ai-labs/job-search:sha-988c463@sha256:1aa966bd5d3abb7452011c17ba360b756592cb12d0c6a24e55876eab52633db6
+              command: ["python", "-m", "job_search.triage"]
+              env:
+                - name: LAB_GATEWAY_URL
+                  value: http://litellm.llm-gateway.svc.cluster.local:4000
+                - name: VAULT_READ_ROOT
+                  value: /vault/current
+                - name: VAULT_WORK_ROOT
+                  value: /vault-work
+                - name: VAULT_WRITE_KEY
+                  value: /etc/vault-keys/rw
+                - name: JOB_TRIAGE_ENABLED
+                  value: "true"
+                - name: TRIAGE_BACKFILL
+                  value: "true"
+                - name: TRIAGE_SINCE_DAYS
+                  value: "30"
+                - name: LITELLM_LOCAL_MODEL_COST_MAP
+                  value: "True"
+                - name: IMAP_PROXY
+                  value: http://egress-proxy.career.svc.cluster.local:3128
+                - name: JOBS_GATEWAY_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: job-search
+                      key: JOBS_GATEWAY_KEY
+                - name: IMAP_HOST
+                  valueFrom:
+                    secretKeyRef:
+                      name: job-triage
+                      key: IMAP_HOST
+                - name: IMAP_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: job-triage
+                      key: IMAP_USER
+                - name: IMAP_APP_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: job-triage
+                      key: IMAP_APP_PASSWORD
+              volumeMounts:
+                - name: vault
+                  mountPath: /vault
+                  readOnly: true
+                - name: vault-work
+                  mountPath: /vault-work
+                - name: vault-rw-key
+                  mountPath: /etc/vault-keys/rw
+                  subPath: rw
+                  readOnly: true
+                - name: known-hosts
+                  mountPath: /etc/ssh/known_hosts
+                  subPath: known_hosts
+                  readOnly: true
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  memory: 1024Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+          restartPolicy: Never
+          volumes:
+            - name: vault
+              emptyDir: {}
+            - name: vault-work
+              emptyDir: {}
+            - name: vault-ro-key
+              secret:
+                secretName: job-search
+                items:
+                  - key: VAULT_RO_KEY
+                    path: id_ro
+                defaultMode: 0600
+            - name: vault-rw-key
+              secret:
+                secretName: job-search
+                items:
+                  - key: VAULT_RW_KEY
+                    path: rw
+                defaultMode: 0600
+            - name: known-hosts
+              configMap:
+                name: job-search-known-hosts
