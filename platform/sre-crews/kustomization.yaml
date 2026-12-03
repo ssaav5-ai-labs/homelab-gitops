@@ -17,6 +17,7 @@ resources:
 generators:
   - secret-generator.yaml
   - lab-actions-secret-generator.yaml
+  - lab-remediate-secret-generator.yaml
 configMapGenerator:
   - name: k8s-mcp
     files:
