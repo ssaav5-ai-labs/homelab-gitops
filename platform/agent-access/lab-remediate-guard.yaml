@@ -1,0 +1,78 @@
+# Admission guard for lab-remediate (ADR-0040, playbook 10 step 5).
+# RBAC can't narrow a node patch to one field, exclude a node, or limit an
+# Application patch to .operation. These policies do, for that one
+# ServiceAccount only: every other user and controller is untouched.
+# Kept here (platform project, self-heal on) rather than with the server, so
+# the agent's own app can't change its guard.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: lab-remediate-node-guard
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["UPDATE"]
+        resources: ["nodes", "nodes/status"]
+  matchConditions:
+    - name: only-lab-remediate
+      expression: request.userInfo.username == 'system:serviceaccount:sre:lab-remediate'
+  validations:
+    - expression: object.metadata.name != 'k3s-03'
+      message: "lab-remediate may not change node k3s-03 (ADR-0040: never k3s-03)"
+    - expression: "!has(request.subResource) || request.subResource == ''"
+      message: "lab-remediate may not change a node's status"
+    - expression: >-
+        object.metadata.?labels.orValue({}) == oldObject.metadata.?labels.orValue({}) &&
+        object.metadata.?annotations.orValue({}) == oldObject.metadata.?annotations.orValue({})
+      message: "lab-remediate may only change spec.unschedulable on a node, not its labels or annotations"
+    - expression: >-
+        object.spec.?taints.orValue([]) == oldObject.spec.?taints.orValue([]) &&
+        object.spec.?podCIDR.orValue('') == oldObject.spec.?podCIDR.orValue('') &&
+        object.spec.?podCIDRs.orValue([]) == oldObject.spec.?podCIDRs.orValue([]) &&
+        object.spec.?providerID.orValue('') == oldObject.spec.?providerID.orValue('')
+      message: "lab-remediate may only change spec.unschedulable on a node, not its taints or other spec fields"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: lab-remediate-node-guard
+spec:
+  policyName: lab-remediate-node-guard
+  validationActions: [Deny]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: lab-remediate-app-guard
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["argoproj.io"]
+        apiVersions: ["*"]
+        operations: ["UPDATE"]
+        resources: ["applications"]
+  matchConditions:
+    - name: only-lab-remediate
+      expression: request.userInfo.username == 'system:serviceaccount:sre:lab-remediate'
+  validations:
+    - expression: object.metadata.name == 'chaos-lab'
+      message: "lab-remediate may only sync the chaos-lab Application"
+    - expression: object.spec == oldObject.spec
+      message: "lab-remediate may only set .operation on an Application, not change its spec"
+    - expression: >-
+        object.metadata.?labels.orValue({}) == oldObject.metadata.?labels.orValue({}) &&
+        object.metadata.?annotations.orValue({}) == oldObject.metadata.?annotations.orValue({}) &&
+        object.metadata.?finalizers.orValue([]) == oldObject.metadata.?finalizers.orValue([])
+      message: "lab-remediate may only set .operation on an Application, not its labels, annotations or finalizers"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: lab-remediate-app-guard
+spec:
+  policyName: lab-remediate-app-guard
+  validationActions: [Deny]

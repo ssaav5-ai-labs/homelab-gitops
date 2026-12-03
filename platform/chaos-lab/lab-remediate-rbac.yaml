@@ -27,8 +27,10 @@ subjects:
     name: lab-remediate
     namespace: sre
 ---
-# sync_app: get and patch the chaos-lab Application only (resourceNames).
-# RBAC can't limit a patch to .operation; the server only ever sets that.
+# sync_app: patch the chaos-lab Application only (resourceNames; reads come
+# from hermes-reader). RBAC can't limit a patch to .operation; the
+# ValidatingAdmissionPolicy lab-remediate-app-guard
+# (platform/agent-access/lab-remediate-guard.yaml) rejects any other change.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -38,7 +40,7 @@ rules:
   - apiGroups: ["argoproj.io"]
     resources: ["applications"]
     resourceNames: ["chaos-lab"]
-    verbs: ["get", "patch"]
+    verbs: ["patch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding

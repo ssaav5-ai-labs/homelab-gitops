@@ -7,31 +7,45 @@ metadata:
   name: lab-remediate
   namespace: sre
 ---
-# cordon_node / uncordon_node patch spec.unschedulable (RBAC can't narrow a
-# node patch to one field or exclude k3s-03; the server refuses k3s-03 and
-# never patches anything else). Read nodes and pods cluster-wide for the
-# breaker's correlated-failure checks (>1 node NotReady, >2 namespaces with
-# unready pods). No secrets, no exec, no writes outside nodes.
+# Reads: the shared read-only hermes-reader ClusterRole (the same one Hermes,
+# the crews and claude-agent use; no secrets, no configmaps, no exec). It
+# covers nodes and pods cluster-wide for the breaker's correlated-failure
+# checks (>1 node NotReady, >2 namespaces with unready pods), Deployments,
+# and Argo CD Applications.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: lab-remediate-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: hermes-reader
+subjects:
+  - kind: ServiceAccount
+    name: lab-remediate
+    namespace: sre
+---
+# The one cluster-wide write: cordon_node / uncordon_node patch a node.
+# RBAC can't narrow that to spec.unschedulable or exclude k3s-03; the
+# ValidatingAdmissionPolicy lab-remediate-node-guard
+# (platform/agent-access/lab-remediate-guard.yaml) does.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: lab-remediate
+  name: lab-remediate-cordon
 rules:
   - apiGroups: [""]
     resources: ["nodes"]
-    verbs: ["get", "list", "patch"]
-  - apiGroups: [""]
-    resources: ["pods"]
-    verbs: ["list"]
+    verbs: ["patch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: lab-remediate
+  name: lab-remediate-cordon
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: lab-remediate
+  name: lab-remediate-cordon
 subjects:
   - kind: ServiceAccount
     name: lab-remediate
