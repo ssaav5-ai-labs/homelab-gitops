@@ -102,14 +102,16 @@ mcp_servers:
       include: [restart_workload, reset_breaker]
       resources: false
       prompts: false
-  # Unattended, policy-gated remediation (ADR-0040): trusted, so no click.
+  # Unattended, policy-gated remediation (ADR-0040): `full`, so no click.
+  # Hermes v0.22.7 knows only `full` and `untrusted` (anything else is
+  # treated as untrusted); `full` only skips the per-call approval prompt.
   # The server refuses anything outside its allow-list, rate limits and
   # breaker; only the remediate skill uses it (SOUL.md).
   lab_remediate:
     url: http://lab-remediate.sre.svc:8000/mcp
     headers:
       Authorization: "Bearer ${LAB_REMEDIATE_TOKEN}"
-    trust: trusted
+    trust: full
     timeout: 300
     connect_timeout: 15
     sampling: {enabled: false}
