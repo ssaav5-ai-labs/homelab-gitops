@@ -14,19 +14,14 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: sre
-  # lab-remediate writes its breaker state into this ConfigMap and renews the
-  # Lease; Git holds them empty (fail closed). Keep self-heal from wiping them.
+  # lab-remediate writes its breaker state into this ConfigMap; Git holds it
+  # empty (fail closed). Keep self-heal from wiping it.
   ignoreDifferences:
     - group: ""
       kind: ConfigMap
       name: lab-remediate-state
       namespace: sre
       jsonPointers: [/data]
-    - group: coordination.k8s.io
-      kind: Lease
-      name: lab-remediate-breaker
-      namespace: sre
-      jsonPointers: [/spec]
   syncPolicy:
     automated:
       prune: true
