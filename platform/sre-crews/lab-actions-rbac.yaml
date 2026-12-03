@@ -3,3 +3,31 @@ kind: ServiceAccount
 metadata:
   name: lab-actions
   namespace: sre
+---
+# reset_breaker (click-gated): close lab-remediate's breaker. get/update on
+# its state ConfigMap only; the write carries the resourceVersion, so a
+# concurrent lab-remediate write wins and the reset fails (409).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: lab-actions-breaker
+  namespace: sre
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["lab-remediate-state"]
+    verbs: ["get", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: lab-actions-breaker
+  namespace: sre
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: lab-actions-breaker
+subjects:
+  - kind: ServiceAccount
+    name: lab-actions
+    namespace: sre
