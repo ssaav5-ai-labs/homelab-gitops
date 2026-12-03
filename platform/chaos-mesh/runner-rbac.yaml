@@ -1,0 +1,44 @@
+# The chaos-runner (playbook 10 step 8) may create and delete Chaos Mesh
+# objects in chaos-lab, and nothing else. It lives in its own namespace;
+# the CronJob and its read-only cluster role arrive with step 8.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chaos
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: chaos-runner
+  namespace: chaos
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: chaos-runner
+  namespace: chaos-lab
+rules:
+  - apiGroups: ["chaos-mesh.org"]
+    resources:
+      - podchaos
+      - networkchaos
+      - stresschaos
+      - schedules
+    verbs: ["get", "list", "watch", "create", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: chaos-runner
+  namespace: chaos-lab
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: chaos-runner
+subjects:
+  - kind: ServiceAccount
+    name: chaos-runner
+    namespace: chaos
