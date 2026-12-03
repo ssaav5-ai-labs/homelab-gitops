@@ -1,0 +1,11 @@
+# The sacrificial namespace for chaos game days (handbook playbook 10, ADR-0041).
+# Nothing depends on it. Chaos Mesh only injects into namespaces carrying the
+# chaos-mesh.org/inject annotation (controllerManager.enableFilterNamespace).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chaos-lab
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+  annotations:
+    chaos-mesh.org/inject: enabled

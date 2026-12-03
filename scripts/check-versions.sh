@@ -117,7 +117,11 @@ if [[ -f apps/argocd.yaml ]]; then
       DIGEST=$(echo "$line" | grep -oP 'sha256:[a-f0-9]{64}' | head -1)
       if [[ -n "$DIGEST" ]]; then
         TOKEN=$(curl -sf "https://ghcr.io/token?scope=repository:${REPO}:pull" | sed 's/.*"token":"//; s/".*//' 2>/dev/null) || true
-        HTTP_CODE=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${TOKEN:-}" "https://ghcr.io/v2/${REPO}/manifests/${DIGEST}" 2>/dev/null) || HTTP_CODE="000"
+        # A multi-arch image's digest is an OCI index or a Docker manifest list;
+        # ghcr.io answers 404 for those unless the Accept header names them.
+        HTTP_CODE=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${TOKEN:-}" \
+          -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json" \
+          "https://ghcr.io/v2/${REPO}/manifests/${DIGEST}" 2>/dev/null) || HTTP_CODE="000"
         if [[ "$HTTP_CODE" != "200" ]]; then
           echo "FAIL: ghcr.io/${REPO}@${DIGEST} returned HTTP $HTTP_CODE" >&2
           FAIL=1
@@ -148,6 +152,26 @@ if [[ -f apps/argocd.yaml ]]; then
     FAIL=1
   else
     echo "OK: GRAFANA_MCP_IMAGE=$GRAFANA_MCP_IMAGE matches deployment.yaml"
+  fi
+
+  echo ""
+  echo "=== Checking PODINFO_IMAGE vs platform/chaos-lab/podinfo.yaml ==="
+  PODINFO_DEPLOYED=$(grep 'ghcr.io/stefanprodan/podinfo' platform/chaos-lab/podinfo.yaml | sed 's/.*image:\s*//')
+  if [[ "$PODINFO_DEPLOYED" != "$PODINFO_IMAGE" ]]; then
+    echo "FAIL: PODINFO_IMAGE=$PODINFO_IMAGE but podinfo.yaml image=$PODINFO_DEPLOYED" >&2
+    FAIL=1
+  else
+    echo "OK: PODINFO_IMAGE=$PODINFO_IMAGE matches podinfo.yaml"
+  fi
+
+  echo ""
+  echo "=== Checking LOADGEN_IMAGE vs platform/chaos-lab/loadgen.yaml ==="
+  LOADGEN_DEPLOYED=$(grep 'image: busybox' platform/chaos-lab/loadgen.yaml | sed 's/.*image:\s*//')
+  if [[ "$LOADGEN_DEPLOYED" != "$LOADGEN_IMAGE" ]]; then
+    echo "FAIL: LOADGEN_IMAGE=$LOADGEN_IMAGE but loadgen.yaml image=$LOADGEN_DEPLOYED" >&2
+    FAIL=1
+  else
+    echo "OK: LOADGEN_IMAGE=$LOADGEN_IMAGE matches loadgen.yaml"
   fi
 else
   echo "apps/argocd.yaml does not exist yet (step 7); skipping version checks."

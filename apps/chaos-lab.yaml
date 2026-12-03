@@ -1,0 +1,23 @@
+# Sacrificial namespace for chaos game days (handbook playbook 10).
+# selfHeal is off on purpose (ADR-0041): drift faults (F2, F4) change the live
+# objects, and the agents are scored on putting them back with sync_app.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: chaos-lab
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/ssaav5-ai-labs/homelab-gitops.git
+    targetRevision: main
+    path: platform/chaos-lab
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: chaos-lab
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: false
