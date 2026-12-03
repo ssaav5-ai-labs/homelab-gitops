@@ -1,0 +1,6 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# chart-values.yaml sits next to this file but is a Helm values file, not a resource.
+resources:
+  - namespace.yaml
+  - runner-rbac.yaml

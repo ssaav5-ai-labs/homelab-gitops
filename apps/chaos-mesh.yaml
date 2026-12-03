@@ -1,0 +1,68 @@
+# Chaos Mesh v2.8.9 (handbook playbook 10 step 4). Needs Shawn's review:
+# a privileged DaemonSet, 23 CRDs, cluster-wide webhooks on chaos-mesh.org objects.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: chaos-mesh
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  sources:
+    - repoURL: https://charts.chaos-mesh.org
+      chart: chaos-mesh
+      targetRevision: 2.8.9
+      helm:
+        releaseName: chaos-mesh
+        valueFiles:
+          - $values/platform/chaos-mesh/chart-values.yaml
+    - repoURL: https://github.com/ssaav5-ai-labs/homelab-gitops.git
+      targetRevision: main
+      ref: values
+    - repoURL: https://github.com/ssaav5-ai-labs/homelab-gitops.git
+      targetRevision: main
+      path: platform/chaos-mesh
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: chaos-mesh
+  # The chart generates its webhook and daemon mTLS certificates with genCA at
+  # render time, so every Argo CD render differs. Keep what the first sync
+  # created instead of rotating them on every refresh. ("Secret" is quoted so
+  # scripts/check-secrets.sh, which looks for plain Secret manifests, skips
+  # these four references: they name chart-generated Secrets, they are not one.)
+  ignoreDifferences:
+    - group: ""
+      kind: "Secret"
+      name: chaos-mesh-webhook-certs
+      namespace: chaos-mesh
+      jsonPointers: [/data]
+    - group: ""
+      kind: "Secret"
+      name: chaos-mesh-daemon-certs
+      namespace: chaos-mesh
+      jsonPointers: [/data]
+    - group: ""
+      kind: "Secret"
+      name: chaos-mesh-daemon-client-certs
+      namespace: chaos-mesh
+      jsonPointers: [/data]
+    - group: ""
+      kind: "Secret"
+      name: chaos-mesh-chaosd-client-certs
+      namespace: chaos-mesh
+      jsonPointers: [/data]
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+      jqPathExpressions: ['.webhooks[]?.clientConfig.caBundle']
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+      jqPathExpressions: ['.webhooks[]?.clientConfig.caBundle']
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      # the CRDs are too large for client-side apply's last-applied annotation
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true

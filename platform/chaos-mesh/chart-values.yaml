@@ -1,0 +1,56 @@
+# Chaos Mesh chart values (chart and app v2.8.9). Handbook playbook 10 step 4;
+# the defaults that matter were checked against the v2.8.9 values.yaml.
+# Turning it off: set chaosDaemon to no nodes (or delete apps/chaos-mesh.yaml) in Git.
+
+# Images pinned by digest; the chart builds "<registry>/<repository>:<tag>".
+images:
+  registry: ghcr.io
+
+controllerManager:
+  # chart default is 3 replicas at 256Mi each
+  replicaCount: 1
+  image:
+    repository: chaos-mesh/chaos-mesh
+    tag: v2.8.9@sha256:181b8d5f114fc257293cddd65ba9024d250b830396aecfd58eb400f9b696145d
+  # only namespaces annotated chaos-mesh.org/inject=enabled (chaos-lab) can be targets
+  enableFilterNamespace: true
+  # API-only: runs with the other control pods on the large node
+  nodeSelector:
+    homelab.io/size: large
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
+chaosDaemon:
+  image:
+    repository: chaos-mesh/chaos-daemon
+    tag: v2.8.9@sha256:8d370ac4eac261d871e574ebffbbb3ab7f5bc52aa351c352999d8a7f1667fd46
+  # k3s embeds containerd; the chart default is docker
+  runtime: containerd
+  socketPath: /run/k3s/containerd/containerd.sock
+  # privileged and hostPID by design: it enters target pods' namespaces.
+  # Only on the nodes that host chaos-lab; never on k3s-03.
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values: [k3s-01, k3s-02]
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      memory: 128Mi
+
+dashboard:
+  create: false
+
+dnsServer:
+  # no catalog fault uses DNSChaos
+  create: false

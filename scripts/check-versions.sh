@@ -48,6 +48,33 @@ if [[ -f apps/argocd.yaml ]]; then
   fi
 
   echo ""
+  echo "=== Checking CHAOS_MESH_CHART_VERSION vs apps/chaos-mesh.yaml ==="
+  CM_REV=$(grep -A1 'chart: chaos-mesh' apps/chaos-mesh.yaml | grep 'targetRevision' | sed 's/.*targetRevision:\s*//' | tr -d '"')
+  if [[ "$CM_REV" != "$CHAOS_MESH_CHART_VERSION" ]]; then
+    echo "FAIL: CHAOS_MESH_CHART_VERSION=$CHAOS_MESH_CHART_VERSION but apps/chaos-mesh.yaml targetRevision=$CM_REV" >&2
+    FAIL=1
+  else
+    echo "OK: CHAOS_MESH_CHART_VERSION=$CHAOS_MESH_CHART_VERSION matches apps/chaos-mesh.yaml"
+  fi
+
+  echo ""
+  echo "=== Checking CHAOS_MESH_IMAGE and CHAOS_DAEMON_IMAGE vs platform/chaos-mesh/chart-values.yaml ==="
+  for pair in "chaos-mesh/chaos-mesh:CHAOS_MESH_IMAGE" "chaos-mesh/chaos-daemon:CHAOS_DAEMON_IMAGE"; do
+    repo="${pair%%:*}"; var="${pair##*:}"
+    tag=$(grep -A1 "repository: ${repo}\$" platform/chaos-mesh/chart-values.yaml | grep 'tag:' | sed 's/.*tag:\s*//')
+    if [[ "ghcr.io/${repo}:${tag}" != "${!var}" ]]; then
+      echo "FAIL: ${var}=${!var} but chart-values.yaml has ghcr.io/${repo}:${tag}" >&2
+      FAIL=1
+    else
+      echo "OK: ${var} matches chart-values.yaml"
+    fi
+  done
+  if [[ "${CHAOS_MESH_IMAGE}" != *":v${CHAOS_MESH_CHART_VERSION}@"* || "${CHAOS_DAEMON_IMAGE}" != *":v${CHAOS_MESH_CHART_VERSION}@"* ]]; then
+    echo "FAIL: Chaos Mesh image tags must match chart version ${CHAOS_MESH_CHART_VERSION}" >&2
+    FAIL=1
+  fi
+
+  echo ""
   echo "=== Checking HERMES_IMAGE vs platform/hermes/deployment.yaml ==="
   HERMES_DEPLOYED=$(grep 'nousresearch/hermes-agent' platform/hermes/deployment.yaml | sed 's/.*image:\s*//' | sort -u)
   if [[ "$HERMES_DEPLOYED" != "$HERMES_IMAGE" ]]; then

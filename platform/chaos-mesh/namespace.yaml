@@ -1,0 +1,8 @@
+# chaos-daemon is privileged with hostPID (it enters target pods' namespaces),
+# so this namespace must allow privileged pods. Nothing else runs here.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chaos-mesh
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
