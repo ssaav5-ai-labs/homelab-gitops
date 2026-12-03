@@ -98,3 +98,50 @@ spec:
             severity: info
           annotations:
             summary: "the crews gateway key has less than 1 USD of budget remaining"
+    # chaos-lab SLO (handbook playbook 10, step 3). The SLI is the load
+    # generator's own success ratio (loadgen_requests_total, client side, 1 rps),
+    # so partitions and timeouts count as errors. SLO 99%: budget 0.01.
+    - name: chaos-lab
+      rules:
+        - alert: ChaosLabBurnFast
+          expr: |
+            (
+              sum(rate(loadgen_requests_total{cluster="homelab", namespace="chaos-lab", result="error"}[1h]))
+              / sum(rate(loadgen_requests_total{cluster="homelab", namespace="chaos-lab"}[1h]))
+            ) > (14.4 * 0.01)
+            and
+            (
+              sum(rate(loadgen_requests_total{cluster="homelab", namespace="chaos-lab", result="error"}[5m]))
+              / sum(rate(loadgen_requests_total{cluster="homelab", namespace="chaos-lab"}[5m]))
+            ) > (14.4 * 0.01)
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "chaos-lab is burning its 99% error budget 14.4x too fast (1h and 5m windows)"
+        - alert: ChaosLabBurnSlow
+          expr: |
+            (
+              sum(rate(loadgen_requests_total{cluster="homelab", namespace="chaos-lab", result="error"}[6h]))
+              / sum(rate(loadgen_requests_total{cluster="homelab", namespace="chaos-lab"}[6h]))
+            ) > (6 * 0.01)
+            and
+            (
+              sum(rate(loadgen_requests_total{cluster="homelab", namespace="chaos-lab", result="error"}[30m]))
+              / sum(rate(loadgen_requests_total{cluster="homelab", namespace="chaos-lab"}[30m]))
+            ) > (6 * 0.01)
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "chaos-lab is burning its 99% error budget 6x too fast (6h and 30m windows)"
+        - alert: ChaosLabPodNotReady
+          expr: |
+            (sum by (pod) (kube_pod_status_ready{cluster="homelab", namespace="chaos-lab", condition="true"}) == 0)
+            or
+            ((sum(kube_pod_status_ready{cluster="homelab", namespace="chaos-lab", pod=~"podinfo-.*", condition="true"}) or vector(0)) < 1)
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "a chaos-lab pod has not been Ready for 5 minutes, or no podinfo pod is Ready"

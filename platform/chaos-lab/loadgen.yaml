@@ -1,0 +1,130 @@
+# One request per second to podinfo, counted on the client side and served
+# as Prometheus text on :9100/metrics.txt. The chaos-lab SLI comes from these
+# counters, so faults the server can't see (a network partition, added latency
+# past the 1s timeout, a pod that's gone) still burn the error budget.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen
+  namespace: chaos-lab
+  labels:
+    app.kubernetes.io/name: loadgen
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: loadgen
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: loadgen
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [k3s-01, k3s-02]
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [k3s-01]
+      containers:
+        - name: loadgen
+          image: busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+          command:
+            - sh
+            - -c
+            - |
+              set -u
+              mkdir -p /tmp/www
+              ok=0; err=0
+              write_metrics() {
+                printf '# HELP loadgen_requests_total Requests sent to podinfo, by result.\n# TYPE loadgen_requests_total counter\nloadgen_requests_total{result="ok"} %s\nloadgen_requests_total{result="error"} %s\n' "$ok" "$err" > /tmp/www/metrics.tmp
+                mv /tmp/www/metrics.tmp /tmp/www/metrics.txt
+              }
+              write_metrics
+              httpd -p 9100 -h /tmp/www
+              while true; do
+                if wget -q -T 1 -O /dev/null http://podinfo:9898/; then ok=$((ok+1)); else err=$((err+1)); fi
+                write_metrics
+                sleep 1
+              done
+          ports:
+            - containerPort: 9100
+              name: metrics
+          readinessProbe:
+            httpGet:
+              path: /metrics.txt
+              port: metrics
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 5m
+              memory: 8Mi
+            limits:
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: loadgen
+  namespace: chaos-lab
+  labels:
+    app.kubernetes.io/name: loadgen
+spec:
+  selector:
+    app.kubernetes.io/name: loadgen
+  ports:
+    - name: metrics
+      port: 9100
+      targetPort: metrics
+---
+# Two series (ok, error) plus up; nothing from podinfo itself is scraped.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: loadgen
+  namespace: chaos-lab
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: loadgen
+  namespaceSelector:
+    matchNames:
+      - chaos-lab
+  endpoints:
+    - port: metrics
+      path: /metrics.txt
+      interval: 60s
+      metricRelabelings:
+        - sourceLabels: [__name__]
+          regex: 'loadgen_requests_total|up'
+          action: keep
