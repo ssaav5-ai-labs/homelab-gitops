@@ -1,0 +1,87 @@
+# lab-remediate (ADR-0040, playbook 10 step 5): unattended, policy-bound fixes.
+# Starts in shadow mode: it decides and logs, but doesn't act. Arming it is a
+# PR that sets REMEDIATION_MODE=armed (game days only, ADR-0041).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-remediate
+  namespace: sre
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: lab-remediate
+  template:
+    metadata:
+      labels:
+        app: lab-remediate
+    spec:
+      serviceAccountName: lab-remediate
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      # API-only, like the controller: on the large node, never acting on it
+      nodeSelector:
+        homelab.io/size: large
+      containers:
+        - name: lab-remediate
+          # needs the image built from the lab-remediate PR (homelab-agents); bump
+          # SRE_CREWS_IMAGE everywhere once it exists
+          image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-f94f160@sha256:ec92dbb4eb793e6731512aa2e78b0a921165b35b67a9218305de8d95d78db8a0
+          command: ["python", "-m", "sre_crews.lab_remediate"]
+          env:
+            - name: LAB_REMEDIATE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: lab-remediate
+                  key: LAB_REMEDIATE_TOKEN
+            - name: REMEDIATION_MODE
+              value: "shadow"
+            - name: ALLOWED_NAMESPACES
+              value: "chaos-lab"
+            - name: ALLOWED_APPS
+              value: "chaos-lab"
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          ports:
+            - containerPort: 8000
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+      volumes:
+        - name: tmp
+          emptyDir: {}

@@ -166,3 +166,28 @@ spec:
       ports:
         - protocol: TCP
           port: 8000
+---
+# lab-remediate: Hermes only. The crews can't reach it (ADR-0040). Egress is
+# the namespace-wide DNS and API-server policies above.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-lab-remediate
+  namespace: sre
+spec:
+  podSelector:
+    matchLabels:
+      app: lab-remediate
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hermes
+          podSelector:
+            matchLabels:
+              app: hermes
+      ports:
+        - protocol: TCP
+          port: 8000

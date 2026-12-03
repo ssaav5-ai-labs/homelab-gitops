@@ -1,0 +1,70 @@
+# lab-remediate (ADR-0040): its identity, its cluster-wide reach and its state.
+# The namespaced Roles for chaos-lab and the chaos-lab Application live in
+# platform/chaos-lab/lab-remediate-rbac.yaml.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lab-remediate
+  namespace: sre
+---
+# cordon_node / uncordon_node patch spec.unschedulable (RBAC can't narrow a
+# node patch to one field or exclude k3s-03; the server refuses k3s-03 and
+# never patches anything else). Read nodes and pods cluster-wide for the
+# breaker's correlated-failure checks (>1 node NotReady, >2 namespaces with
+# unready pods). No secrets, no exec, no writes outside nodes.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: lab-remediate
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list", "patch"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: lab-remediate
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: lab-remediate
+subjects:
+  - kind: ServiceAccount
+    name: lab-remediate
+    namespace: sre
+---
+# Breaker state: get/update on its own Lease and ConfigMap only. No create:
+# both come from Git, without state, so a fresh install starts with the
+# breaker open (fail closed). The click-gated reset (step 6) closes it.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: lab-remediate-state
+  namespace: sre
+rules:
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    resourceNames: ["lab-remediate-breaker"]
+    verbs: ["get", "update"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["lab-remediate-state"]
+    verbs: ["get", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: lab-remediate-state
+  namespace: sre
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: lab-remediate-state
+subjects:
+  - kind: ServiceAccount
+    name: lab-remediate
+    namespace: sre

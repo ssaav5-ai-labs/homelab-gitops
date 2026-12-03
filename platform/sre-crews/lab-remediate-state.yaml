@@ -1,0 +1,16 @@
+# lab-remediate's breaker state (ADR-0040). Deliberately empty: no `state`
+# key means breaker open (reason no-state). The server writes `data.state`;
+# apps/sre-crews.yaml ignores /data here and /spec on the Lease, so Argo CD's
+# self-heal never wipes it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lab-remediate-state
+  namespace: sre
+---
+apiVersion: coordination.k8s.io/v1
+kind: Lease
+metadata:
+  name: lab-remediate-breaker
+  namespace: sre
+spec: {}
