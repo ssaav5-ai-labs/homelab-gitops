@@ -51,19 +51,16 @@ subjects:
     name: lab-remediate
     namespace: sre
 ---
-# Breaker state: get/update on its own Lease and ConfigMap only. No create:
-# both come from Git, without state, so a fresh install starts with the
-# breaker open (fail closed). The click-gated reset (step 6) closes it.
+# Breaker state: get/update on its own ConfigMap only. No create: it comes
+# from Git, without state, so a fresh install starts with the breaker open
+# (fail closed). The click-gated reset (step 6) closes it. Writes carry the
+# resourceVersion, so concurrent writers get a 409 instead of a lost update.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: lab-remediate-state
   namespace: sre
 rules:
-  - apiGroups: ["coordination.k8s.io"]
-    resources: ["leases"]
-    resourceNames: ["lab-remediate-breaker"]
-    verbs: ["get", "update"]
   - apiGroups: [""]
     resources: ["configmaps"]
     resourceNames: ["lab-remediate-state"]
