@@ -1,0 +1,57 @@
+# lab-remediate (ADR-0040, playbook 10 step 5): what it may touch for chaos-lab.
+# delete_pod / restart_workload: pods (delete) and Deployments (get) here.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: lab-remediate
+  namespace: chaos-lab
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: lab-remediate
+  namespace: chaos-lab
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: lab-remediate
+subjects:
+  - kind: ServiceAccount
+    name: lab-remediate
+    namespace: sre
+---
+# sync_app: patch the chaos-lab Application only (resourceNames; reads come
+# from hermes-reader). RBAC can't limit a patch to .operation; the
+# ValidatingAdmissionPolicy lab-remediate-app-guard
+# (platform/agent-access/lab-remediate-guard.yaml) rejects any other change.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: lab-remediate-chaos-lab-app
+  namespace: argocd
+rules:
+  - apiGroups: ["argoproj.io"]
+    resources: ["applications"]
+    resourceNames: ["chaos-lab"]
+    verbs: ["patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: lab-remediate-chaos-lab-app
+  namespace: argocd
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: lab-remediate-chaos-lab-app
+subjects:
+  - kind: ServiceAccount
+    name: lab-remediate
+    namespace: sre

@@ -135,6 +135,16 @@ if [[ -f apps/argocd.yaml ]]; then
   fi
 
   echo ""
+  echo "=== Checking SRE_CREWS_IMAGE vs lab-remediate-deployment.yaml ==="
+  SRE_CREWS_DEPLOYED_REM=$(grep 'ghcr.io/ssaav5-ai-labs/sre-crews' platform/sre-crews/lab-remediate-deployment.yaml | sed 's/.*image:\s*//')
+  if [[ "$SRE_CREWS_DEPLOYED_REM" != "$SRE_CREWS_IMAGE" ]]; then
+    echo "FAIL: SRE_CREWS_IMAGE=$SRE_CREWS_IMAGE but lab-remediate-deployment.yaml image=$SRE_CREWS_DEPLOYED_REM" >&2
+    FAIL=1
+  else
+    echo "OK: SRE_CREWS_IMAGE=$SRE_CREWS_IMAGE matches lab-remediate-deployment.yaml"
+  fi
+
+  echo ""
   echo "=== Checking ghcr.io image digests resolve ==="
   if command -v curl >/dev/null 2>&1; then
     mapfile -t GHCR_LINES < <(grep 'ghcr.io' bootstrap/versions.env 2>/dev/null || true)

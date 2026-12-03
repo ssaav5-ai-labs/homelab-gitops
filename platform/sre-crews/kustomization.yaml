@@ -10,9 +10,14 @@ resources:
   - lab-actions-rbac.yaml
   - lab-actions-deployment.yaml
   - lab-actions-service.yaml
+  - lab-remediate-rbac.yaml
+  - lab-remediate-state.yaml
+  - lab-remediate-deployment.yaml
+  - lab-remediate-service.yaml
 generators:
   - secret-generator.yaml
   - lab-actions-secret-generator.yaml
+  - lab-remediate-secret-generator.yaml
 configMapGenerator:
   - name: k8s-mcp
     files:
