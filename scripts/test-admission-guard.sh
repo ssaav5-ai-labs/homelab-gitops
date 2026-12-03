@@ -102,6 +102,7 @@ metadata: {name: hermes, namespace: argocd}
 spec: {project: agents, source: {path: platform/hermes}}
 YAML
 "$K" apply -f "$REPO/platform/hermes/rbac.yaml" -f "$REPO/platform/sre-crews/lab-remediate-rbac.yaml" \
+  -f "$REPO/platform/sre-crews/lab-actions-rbac.yaml" \
   -f "$REPO/platform/chaos-lab/lab-remediate-rbac.yaml" -f "$REPO/platform/agent-access/lab-remediate-guard.yaml" >/dev/null
 
 # Wait until the policies are type-checked and active (a fresh policy can lag a second).
@@ -150,5 +151,13 @@ expect deny  "delete pods in hermes (RBAC)" "$K" "${AS[@]}" auth can-i delete po
 expect allow "delete pods in chaos-lab (RBAC)" "$K" "${AS[@]}" auth can-i delete pods -n chaos-lab --quiet
 expect allow "list pods cluster-wide (hermes-reader)" "$K" "${AS[@]}" get pods -A
 expect deny  "create configmaps in sre" "$K" "${AS[@]}" auth can-i create configmaps -n sre --quiet
+# lab-actions' reset_breaker: its state ConfigMap only.
+LA=(--as=system:serviceaccount:sre:lab-actions --as-group=system:serviceaccounts --as-group=system:serviceaccounts:sre)
+expect allow "lab-actions: update lab-remediate-state" "$K" "${LA[@]}" auth can-i update configmaps/lab-remediate-state -n sre --quiet
+expect allow "lab-actions: get lab-remediate-state" "$K" "${LA[@]}" auth can-i get configmaps/lab-remediate-state -n sre --quiet
+expect deny  "lab-actions: update another configmap" "$K" "${LA[@]}" auth can-i update configmaps/hermes-config -n sre --quiet
+expect deny  "lab-actions: create configmaps" "$K" "${LA[@]}" auth can-i create configmaps -n sre --quiet
+expect deny  "lab-actions: get secrets in sre" "$K" "${LA[@]}" auth can-i get secrets -n sre --quiet
+expect deny  "lab-actions: patch nodes" "$K" "${LA[@]}" auth can-i patch nodes --quiet
 echo "passed=$pass failed=$fail"
 (( fail == 0 ))
