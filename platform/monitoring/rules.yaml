@@ -117,6 +117,8 @@ spec:
           for: 1m
           labels:
             severity: critical
+            # The sums drop the namespace label; the agents need it to find the pods.
+            namespace: chaos-lab
           annotations:
             summary: "chaos-lab is burning its 99% error budget 14.4x too fast (1h and 5m windows)"
         - alert: ChaosLabBurnSlow
@@ -133,15 +135,17 @@ spec:
           for: 5m
           labels:
             severity: warning
+            namespace: chaos-lab
           annotations:
             summary: "chaos-lab is burning its 99% error budget 6x too fast (6h and 30m windows)"
         - alert: ChaosLabPodNotReady
           expr: |
-            (sum by (pod) (kube_pod_status_ready{cluster="homelab", namespace="chaos-lab", condition="true"}) == 0)
+            (sum by (namespace, pod) (kube_pod_status_ready{cluster="homelab", namespace="chaos-lab", condition="true"}) == 0)
             or
             ((sum(kube_pod_status_ready{cluster="homelab", namespace="chaos-lab", pod=~"podinfo-.*", condition="true"}) or vector(0)) < 1)
           for: 5m
           labels:
             severity: warning
+            namespace: chaos-lab
           annotations:
             summary: "a chaos-lab pod has not been Ready for 5 minutes, or no podinfo pod is Ready"
