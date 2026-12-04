@@ -58,6 +58,13 @@ spec:
                 # #homelab-alerts, where Hermes posts incident reports (not secret).
                 - name: SLACK_CHANNEL_ID
                   value: C0CD531B6LX
+                # GitHub App homelab-chaos-retro, which writes episode records to
+                # the private ssaav5-ai-labs/homelab-chaos-records (not secret;
+                # the App's private key is in the SOPS Secret).
+                - name: GITHUB_APP_ID
+                  value: "6062743"
+                - name: GITHUB_APP_INSTALLATION_ID
+                  value: "183346699"
               # CHAOS_GATEWAY_KEY, GITHUB_APP_PRIVATE_KEY, GRAFANA_TOKEN,
               # SLACK_HISTORY_TOKEN: secret-generator.yaml (SOPS).
               envFrom:
