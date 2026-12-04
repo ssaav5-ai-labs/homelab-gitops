@@ -15,7 +15,7 @@ spec:
   failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
-      activeDeadlineSeconds: 1800
+      activeDeadlineSeconds: 3600
       backoffLimit: 0
       template:
         metadata:
@@ -74,7 +74,7 @@ spec:
                     - ALL
           containers:
             - name: triage
-              image: ghcr.io/ssaav5-ai-labs/job-search:sha-f31b68a@sha256:7afcd91c0b766ebb6f71dca758b062daae817713156a2d34ce61caab9218d3e7
+              image: ghcr.io/ssaav5-ai-labs/job-search:sha-e552915@sha256:925a8d450457ad342dcf699825b52dc206e25b2bd11199a803a68ce927d682ce
               command: ["python", "-m", "job_search.triage"]
               env:
                 - name: LAB_GATEWAY_URL
@@ -91,6 +91,9 @@ spec:
                   value: "true"
                 - name: TRIAGE_SINCE_DAYS
                   value: "30"
+                # 175-role backfills: cap job-board lookups at 15 min, then title-only
+                - name: TRIAGE_LOOKUP_BUDGET_S
+                  value: "900"
                 - name: LITELLM_LOCAL_MODEL_COST_MAP
                   value: "True"
                 - name: IMAP_PROXY

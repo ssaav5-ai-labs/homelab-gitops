@@ -68,7 +68,7 @@ spec:
                 - ALL
       containers:
         - name: server
-          image: ghcr.io/ssaav5-ai-labs/job-search:sha-f31b68a@sha256:7afcd91c0b766ebb6f71dca758b062daae817713156a2d34ce61caab9218d3e7
+          image: ghcr.io/ssaav5-ai-labs/job-search:sha-e552915@sha256:925a8d450457ad342dcf699825b52dc206e25b2bd11199a803a68ce927d682ce
           ports:
             - containerPort: 8000
               name: http
