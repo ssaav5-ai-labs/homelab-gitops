@@ -74,7 +74,7 @@ spec:
                     - ALL
           containers:
             - name: triage
-              image: ghcr.io/ssaav5-ai-labs/job-search:sha-6d894b7@sha256:7189401d3b639ceda67ff7071d8bfa883b0112a0cbdc82d4a11d2f9adef32061
+              image: ghcr.io/ssaav5-ai-labs/job-search:sha-f31b68a@sha256:7afcd91c0b766ebb6f71dca758b062daae817713156a2d34ce61caab9218d3e7
               command: ["python", "-m", "job_search.triage"]
               env:
                 - name: LAB_GATEWAY_URL
@@ -95,6 +95,13 @@ spec:
                   value: "True"
                 - name: IMAP_PROXY
                   value: http://egress-proxy.career.svc.cluster.local:3128
+                # public ATS boards (Greenhouse/Lever/Ashby) for the full-ad lookup
+                - name: HTTPS_PROXY
+                  value: http://egress-proxy.career.svc.cluster.local:3128
+                - name: HTTP_PROXY
+                  value: http://egress-proxy.career.svc.cluster.local:3128
+                - name: NO_PROXY
+                  value: localhost,127.0.0.1,.svc,.cluster.local,litellm.llm-gateway.svc.cluster.local
                 - name: JOBS_GATEWAY_KEY
                   valueFrom:
                     secretKeyRef:
