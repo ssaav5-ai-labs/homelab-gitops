@@ -18,7 +18,15 @@ litellm_settings:
 # while credits are low (not when they are at zero). Cluster only: the laptop
 # fallback config has no router_settings. OpenRouterCreditsLow (monitoring
 # rules) fires on the 402s, since a successful fallback hides them from clients.
+#
+# Guards (scripts/check-gateway-fallbacks.py enforces them in CI):
+# - max_fallbacks 1, and no fallback target has fallbacks of its own, so a
+#   request gets at most one cheaper try and can never bounce (no fast -> code).
+# - Retries: the router retries only 408/409/429/5xx (litellm.should_retry), so
+#   a 402 goes straight to the fallback, never into a retry loop. RetryPolicy has
+#   no bucket for it (APIError), so there is nothing to set to 0 here.
 router_settings:
+  max_fallbacks: 1
   fallbacks:
     - code: [fast]
 

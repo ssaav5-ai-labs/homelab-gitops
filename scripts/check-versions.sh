@@ -214,6 +214,14 @@ else
   echo "apps/argocd.yaml does not exist yet (step 7); skipping version checks."
 fi
 
+# Gateway fallback graph: acyclic, depth 1, max_fallbacks 1. Here rather than as
+# its own workflow step because a workflow edit needs a token with the
+# `workflow` scope; it is a config-consistency check like the ones above.
+echo "=== Checking LiteLLM gateway fallbacks ==="
+if ! python3 scripts/check-gateway-fallbacks.py; then
+  FAIL=1
+fi
+
 if (( FAIL )); then
   echo ""
   echo "Version check FAILED." >&2
