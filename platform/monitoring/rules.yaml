@@ -15,19 +15,30 @@ spec:
           annotations:
             summary: "no metrics from the homelab for 15 minutes: both nodes, the network or Alloy are down"
         - alert: ArgoCDAppOutOfSync
-          expr: argocd_app_info{sync_status!="Synced"} == 1
+          # namespace = the app's destination namespace (where the workload runs), not argocd;
+          # argocd_namespace keeps where the Application object lives.
+          expr: |
+            label_replace(
+              label_replace(argocd_app_info{sync_status!="Synced"} == 1, "argocd_namespace", "$1", "namespace", "(.*)"),
+              "namespace", "$1", "dest_namespace", "(.+)"
+            )
           for: 30m
           labels:
             severity: warning
           annotations:
-            summary: "an Argo CD app has been out of sync for 30 minutes: Git no longer describes the cluster"
+            summary: "Argo CD app {{ $labels.name }} (namespace {{ $labels.namespace }}) has been out of sync for 30 minutes: Git no longer describes the cluster"
         - alert: ArgoCDAppUnhealthy
-          expr: argocd_app_info{health_status!~"Healthy|Progressing"} == 1
+          # namespace = the app's destination namespace, as in ArgoCDAppOutOfSync.
+          expr: |
+            label_replace(
+              label_replace(argocd_app_info{health_status!~"Healthy|Progressing"} == 1, "argocd_namespace", "$1", "namespace", "(.*)"),
+              "namespace", "$1", "dest_namespace", "(.+)"
+            )
           for: 15m
           labels:
             severity: warning
           annotations:
-            summary: "an Argo CD app has been unhealthy for 15 minutes"
+            summary: "Argo CD app {{ $labels.name }} (namespace {{ $labels.namespace }}) has been unhealthy for 15 minutes"
         - alert: NodeSwapping
           expr: rate(node_vmstat_pswpin[10m]) > 100
           for: 30m
