@@ -109,6 +109,21 @@ spec:
             severity: info
           annotations:
             summary: "the crews gateway key has less than 1 USD of budget remaining"
+        # OpenRouter answers 402 when the account's credits (or its in-flight
+        # budget) run low. The deployment metric counts the upstream failure
+        # even when the `code` -> `fast` fallback then succeeds.
+        - alert: OpenRouterCreditsLow
+          expr: sum(increase(litellm_deployment_failure_responses_total{cluster="homelab", namespace="llm-gateway", exception_status="402"}[15m])) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "OpenRouter refused gateway requests with 402 in the last 15 minutes: credits are low; top up at openrouter.ai/settings/credits"
+        - alert: LiteLLMFallbackUsed
+          expr: sum(increase(litellm_deployment_successful_fallbacks_total{cluster="homelab", namespace="llm-gateway"}[1h])) > 0
+          labels:
+            severity: info
+          annotations:
+            summary: "the gateway fell back to a cheaper model in the last hour; answers may be weaker"
     # chaos-lab SLO (handbook playbook 10, step 3). The SLI is the load
     # generator's own success ratio (loadgen_requests_total, client side, 1 rps),
     # so partitions and timeouts count as errors. SLO 99%: budget 0.01.
