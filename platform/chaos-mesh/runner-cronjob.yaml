@@ -41,7 +41,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: runner
-              image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-0bb7e62@sha256:d16cf2c0d7cad5cdb6dfe94ecbe7bdfb1b16c63f2c41ffcf95c7ce54b06df297
+              image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-a595020@sha256:22599971ed4643cdcea322eb1dc2e66e4adf7e96d1c067696617ac6801ca58c8
               command: ["python", "-m", "sre_crews.chaos_runner"]
               env:
                 - name: CHAOS_RUNNER_CONFIG
