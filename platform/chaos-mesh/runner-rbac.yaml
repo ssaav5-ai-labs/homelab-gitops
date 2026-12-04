@@ -1,8 +1,10 @@
-# The chaos-runner (playbook 10 step 8) may create and delete Chaos Mesh
-# objects in chaos-lab, and port-forward to chaos-lab pods (the readiness
-# drill toggles podinfo's /readyz through a port-forward). Nothing else.
-# It lives in its own namespace; the CronJob and its read-only cluster role
-# arrive with step 8.
+# The chaos-runner (playbook 10 step 8, D3). Writes only in the two sacrificial
+# namespaces, chaos-lab and chaos-lab-b: Chaos Mesh objects, patching
+# Deployments (drift faults F2, F4 and their cleanup) and deleting pods.
+# Port-forward stays in chaos-lab for the readiness drills Claude runs as
+# chaos-runner; the runner itself reaches podinfo over the pod IP. Reads come
+# from hermes-reader (a copy of view: no Secrets), which includes lab-remediate's
+# log in sre (pods/log) and its state ConfigMap.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -35,10 +37,13 @@ rules:
   # server checks get and create on the subresource. No pods/exec.
   - apiGroups: [""]
     resources: ["pods"]
-    verbs: ["get", "list"]
+    verbs: ["get", "list", "delete"]
   - apiGroups: [""]
     resources: ["pods/portforward"]
     verbs: ["get", "create"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "patch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -49,6 +54,50 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
   name: chaos-runner
+subjects:
+  - kind: ServiceAccount
+    name: chaos-runner
+    namespace: chaos
+---
+# chaos-lab-b: the same writes as chaos-lab, without Chaos Mesh objects (B1's
+# part here is podinfo's own readiness switch) or port-forward.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: chaos-runner
+  namespace: chaos-lab-b
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: chaos-runner
+  namespace: chaos-lab-b
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: chaos-runner
+subjects:
+  - kind: ServiceAccount
+    name: chaos-runner
+    namespace: chaos
+---
+# Cluster-wide reads (inventory, Argo CD app status, lab-remediate's log and
+# breaker state): the shared reader, ADR-0042.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: chaos-runner-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: hermes-reader
 subjects:
   - kind: ServiceAccount
     name: chaos-runner

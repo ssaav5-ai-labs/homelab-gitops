@@ -98,6 +98,10 @@ spec:
 ---
 {apiVersion: v1, kind: Namespace, metadata: {name: chaos-lab}}
 ---
+{apiVersion: v1, kind: Namespace, metadata: {name: chaos-lab-b}}
+---
+{apiVersion: v1, kind: Namespace, metadata: {name: chaos}}
+---
 {apiVersion: v1, kind: Namespace, metadata: {name: hermes}}
 ---
 {apiVersion: v1, kind: Node, metadata: {name: k3s-01}}
@@ -113,12 +117,18 @@ spec: {project: platform, source: {path: platform/chaos-lab}}
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
+metadata: {name: chaos-lab-b, namespace: argocd}
+spec: {project: platform, source: {path: platform/chaos-lab-b}}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
 metadata: {name: hermes, namespace: argocd}
 spec: {project: agents, source: {path: platform/hermes}}
 YAML
 "$K" apply -f "$REPO/platform/hermes/rbac.yaml" -f "$REPO/platform/sre-crews/lab-remediate-rbac.yaml" \
   -f "$REPO/platform/sre-crews/lab-actions-rbac.yaml" \
-  -f "$REPO/platform/chaos-lab/lab-remediate-rbac.yaml" -f "$REPO/platform/agent-access/lab-remediate-guard.yaml" >/dev/null
+  -f "$REPO/platform/chaos-lab/lab-remediate-rbac.yaml" -f "$REPO/platform/chaos-lab-b/lab-remediate-rbac.yaml" \
+  -f "$REPO/platform/agent-access/lab-remediate-guard.yaml" >/dev/null
 "$K" apply -f "$REPO/platform/agent-access/namespace.yaml" -f "$REPO/platform/chaos-mesh/runner-rbac.yaml" >/dev/null
 "$K" apply -f "$REPO/platform/agent-access/rbac.yaml" -f "$REPO/platform/agent-access/impersonate-chaos-runner.yaml" >/dev/null
 "$K" apply -f "$REPO/platform/sre-crews/rbac.yaml" >/dev/null
@@ -163,6 +173,9 @@ expect deny  "change chaos-lab spec"    "$K" "${AS[@]}" -n argocd patch applicat
 expect deny  "operation + spec"         "$K" "${AS[@]}" -n argocd patch application chaos-lab --type=merge -p '{"operation":{"sync":{}},"spec":{"syncPolicy":{"automated":{"prune":true}}}}'
 expect deny  "label chaos-lab app"      "$K" "${AS[@]}" -n argocd patch application chaos-lab --type=merge -p '{"metadata":{"labels":{"evil":"1"}}}'
 expect deny  "drop finalizers"          "$K" "${AS[@]}" -n argocd patch application chaos-lab --type=merge -p '{"metadata":{"finalizers":["x"]}}'
+expect allow "sync chaos-lab-b (.operation)" "$K" "${AS[@]}" -n argocd patch application chaos-lab-b --type=merge -p '{"operation":{"initiatedBy":{"username":"lab-remediate"},"sync":{"prune":false}}}'
+expect deny  "change chaos-lab-b spec"  "$K" "${AS[@]}" -n argocd patch application chaos-lab-b --type=merge -p '{"spec":{"source":{"path":"evil"}}}'
+expect allow "delete pods in chaos-lab-b (RBAC)" "$K" "${AS[@]}" auth can-i delete pods -n chaos-lab-b --quiet
 expect deny  "sync hermes app (RBAC)"   "$K" "${AS[@]}" -n argocd patch application hermes --type=merge -p '{"operation":{"sync":{}}}'
 expect deny  "get secrets (RBAC)"       "$K" "${AS[@]}" get secrets -A
 expect deny  "delete pods in hermes (RBAC)" "$K" "${AS[@]}" auth can-i delete pods -n hermes --quiet
@@ -189,7 +202,29 @@ expect allow "chaos-runner: port-forward in chaos-lab" "${CA[@]}" "${RUNNER[@]}"
 expect allow "chaos-runner: port-forward (websocket get) in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i get pods --subresource=portforward -n chaos-lab --quiet
 expect deny  "chaos-runner: exec (websocket get) in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i get pods --subresource=exec -n chaos-lab --quiet
 expect allow "chaos-runner: get pods in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i get pods -n chaos-lab --quiet
-expect deny  "chaos-runner: delete pods in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i delete pods -n chaos-lab --quiet
+# Step 8 (D3): the runner writes only in chaos-lab and chaos-lab-b.
+for ns in chaos-lab chaos-lab-b; do
+  expect allow "chaos-runner: delete pods in $ns" "${CA[@]}" "${RUNNER[@]}" auth can-i delete pods -n "$ns" --quiet
+  expect allow "chaos-runner: patch deployments in $ns" "${CA[@]}" "${RUNNER[@]}" auth can-i patch deployments.apps -n "$ns" --quiet
+  expect deny  "chaos-runner: update deployments in $ns" "${CA[@]}" "${RUNNER[@]}" auth can-i update deployments.apps -n "$ns" --quiet
+  expect deny  "chaos-runner: create deployments in $ns" "${CA[@]}" "${RUNNER[@]}" auth can-i create deployments.apps -n "$ns" --quiet
+  expect deny  "chaos-runner: get secrets in $ns" "${CA[@]}" "${RUNNER[@]}" auth can-i get secrets -n "$ns" --quiet
+done
+expect deny  "chaos-runner: create podchaos in chaos-lab-b" "${CA[@]}" "${RUNNER[@]}" auth can-i create podchaos.chaos-mesh.org -n chaos-lab-b --quiet
+expect deny  "chaos-runner: port-forward in chaos-lab-b" "${CA[@]}" "${RUNNER[@]}" auth can-i create pods --subresource=portforward -n chaos-lab-b --quiet
+for ns in hermes sre argocd chaos kube-system llm-gateway; do
+  expect deny "chaos-runner: patch deployments in $ns" "${CA[@]}" "${RUNNER[@]}" auth can-i patch deployments.apps -n "$ns" --quiet
+  expect deny "chaos-runner: delete pods in $ns" "${CA[@]}" "${RUNNER[@]}" auth can-i delete pods -n "$ns" --quiet
+done
+# Reads through hermes-reader: lab-remediate's log and breaker state, app status.
+expect allow "chaos-runner: get pods/log in sre" "${CA[@]}" "${RUNNER[@]}" auth can-i get pods --subresource=log -n sre --quiet
+expect allow "chaos-runner: get lab-remediate-state" "${CA[@]}" "${RUNNER[@]}" auth can-i get configmaps/lab-remediate-state -n sre --quiet
+expect deny  "chaos-runner: update lab-remediate-state" "${CA[@]}" "${RUNNER[@]}" auth can-i update configmaps/lab-remediate-state -n sre --quiet
+expect allow "chaos-runner: get applications" "${CA[@]}" "${RUNNER[@]}" auth can-i get applications.argoproj.io -n argocd --quiet
+expect deny  "chaos-runner: patch applications" "${CA[@]}" "${RUNNER[@]}" auth can-i patch applications.argoproj.io -n argocd --quiet
+expect deny  "chaos-runner: get secrets in sre" "${CA[@]}" "${RUNNER[@]}" auth can-i get secrets -n sre --quiet
+expect deny  "chaos-runner: list secrets -A" "${CA[@]}" "${RUNNER[@]}" auth can-i list secrets -A --quiet
+expect deny  "chaos-runner: patch nodes" "${CA[@]}" "${RUNNER[@]}" auth can-i patch nodes --quiet
 expect deny  "chaos-runner: exec in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i create pods --subresource=exec -n chaos-lab --quiet
 expect deny  "chaos-runner: get secrets in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i get secrets -n chaos-lab --quiet
 for ns in hermes sre argocd chaos agent-access kube-system; do

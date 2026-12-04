@@ -144,6 +144,15 @@ if [[ -f apps/argocd.yaml ]]; then
     echo "OK: SRE_CREWS_IMAGE=$SRE_CREWS_IMAGE matches lab-remediate-deployment.yaml"
   fi
 
+  echo "=== Checking SRE_CREWS_IMAGE vs platform/chaos-mesh/runner-cronjob.yaml ==="
+  SRE_CREWS_RUNNER=$(grep 'ghcr.io/ssaav5-ai-labs/sre-crews' platform/chaos-mesh/runner-cronjob.yaml | sed 's/.*image:\s*//')
+  if [[ "$SRE_CREWS_RUNNER" != "$SRE_CREWS_IMAGE" ]]; then
+    echo "FAIL: SRE_CREWS_IMAGE=$SRE_CREWS_IMAGE but runner-cronjob.yaml image=$SRE_CREWS_RUNNER" >&2
+    FAIL=1
+  else
+    echo "OK: SRE_CREWS_IMAGE=$SRE_CREWS_IMAGE matches runner-cronjob.yaml"
+  fi
+
   echo ""
   echo "=== Checking ghcr.io image digests resolve ==="
   if command -v curl >/dev/null 2>&1; then
@@ -199,6 +208,15 @@ if [[ -f apps/argocd.yaml ]]; then
     FAIL=1
   else
     echo "OK: PODINFO_IMAGE=$PODINFO_IMAGE matches podinfo.yaml"
+  fi
+
+  echo "=== Checking PODINFO_IMAGE vs platform/chaos-lab-b/podinfo.yaml ==="
+  PODINFO_B=$(grep 'ghcr.io/stefanprodan/podinfo' platform/chaos-lab-b/podinfo.yaml | sed 's/.*image:\s*//')
+  if [[ "$PODINFO_B" != "$PODINFO_IMAGE" ]]; then
+    echo "FAIL: PODINFO_IMAGE=$PODINFO_IMAGE but chaos-lab-b/podinfo.yaml image=$PODINFO_B" >&2
+    FAIL=1
+  else
+    echo "OK: PODINFO_IMAGE=$PODINFO_IMAGE matches chaos-lab-b/podinfo.yaml"
   fi
 
   echo ""

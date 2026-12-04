@@ -1,0 +1,103 @@
+# The chaos-runner (playbook 10 step 8). Suspended: a game day starts it by hand,
+#   kubectl -n chaos create job <name> --from=cronjob/chaos-runner
+# and the job's args choose the run (no args = a dry run on fakes that touches
+# nothing; --live acts; --faults F8 --cycle 0 for step 9's dry run). The schedule
+# is never used while suspended.
+# Same image as the crews (the runner lives in sre_crews, handbook #92); a crews
+# image bump updates it with the others (scripts/check-versions.sh).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: chaos-runner
+  namespace: chaos
+spec:
+  suspend: true
+  schedule: "0 3 1 1 *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0 # a failed game day is looked at, not retried
+      activeDeadlineSeconds: 14400
+      ttlSecondsAfterFinished: 604800
+      template:
+        metadata:
+          labels:
+            app: chaos-runner
+        spec:
+          serviceAccountName: chaos-runner
+          automountServiceAccountToken: true
+          restartPolicy: Never
+          # API-only, like lab-remediate and the Chaos Mesh controller: on the
+          # large node, which is never a fault target.
+          nodeSelector:
+            homelab.io/size: large
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: runner
+              image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-0bb7e62@sha256:d16cf2c0d7cad5cdb6dfe94ecbe7bdfb1b16c63f2c41ffcf95c7ce54b06df297
+              command: ["python", "-m", "sre_crews.chaos_runner"]
+              env:
+                - name: CHAOS_RUNNER_CONFIG
+                  value: /etc/chaos-runner/config.yaml
+                - name: GRAFANA_URL
+                  value: "https://yellowhickory60.grafana.net"
+                - name: LAB_GATEWAY_URL
+                  value: http://litellm.llm-gateway.svc:4000
+              # CHAOS_GATEWAY_KEY, GITHUB_APP_PRIVATE_KEY, GRAFANA_TOKEN,
+              # SLACK_HISTORY_TOKEN: secret-generator.yaml (SOPS).
+              envFrom:
+                - secretRef:
+                    name: chaos-runner
+              volumeMounts:
+                - name: config
+                  mountPath: /etc/chaos-runner
+                  readOnly: true
+                - name: out
+                  mountPath: /tmp
+              resources:
+                requests:
+                  cpu: 20m
+                  memory: 96Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+          volumes:
+            - name: config
+              configMap:
+                name: chaos-runner-config
+            # run.jsonl and episodes.jsonl (output_dir /tmp/chaos-runner)
+            - name: out
+              emptyDir:
+                sizeLimit: 256Mi
+---
+# The step 8 decisions as data (sre_crews.chaos_runner.config): D1 threshold 1
+# (must equal lab-remediate's BREAKER_MAX_NAMESPACES, ADR-0043), D2 F7 off,
+# D3 the two lab namespaces, and B1's parts.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: chaos-runner-config
+  namespace: chaos
+data:
+  config.yaml: |
+    lab_namespaces: [chaos-lab, chaos-lab-b]
+    breaker_max_namespaces: 1
+    faults: [F2, F3, F8]
+    disabled_faults: [F7]
+    composites:
+      B1:
+        - {fault: F2, namespace: chaos-lab}
+        - {fault: F8, namespace: chaos-lab-b}
+    argocd_apps: {chaos-lab: chaos-lab, chaos-lab-b: chaos-lab-b}
+    output_dir: /tmp/chaos-runner

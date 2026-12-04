@@ -72,6 +72,30 @@ spec:
         - protocol: TCP
           port: 9898
 ---
+# The chaos-runner flips podinfo's readiness switch (F8) over the pod IP.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-runner
+  namespace: chaos-lab
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: podinfo
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: chaos
+          podSelector:
+            matchLabels:
+              app: chaos-runner
+      ports:
+        - protocol: TCP
+          port: 9898
+---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

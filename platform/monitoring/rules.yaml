@@ -149,14 +149,17 @@ spec:
             namespace: chaos-lab
           annotations:
             summary: "chaos-lab is burning its 99% error budget 6x too fast (6h and 30m windows)"
+        # Both sacrificial namespaces (ADR-0043). The namespace label comes from the
+        # series, not a fixed label, so B1's alerts name two namespaces.
         - alert: ChaosLabPodNotReady
           expr: |
-            (sum by (namespace, pod) (kube_pod_status_ready{cluster="homelab", namespace="chaos-lab", condition="true"}) == 0)
+            (sum by (namespace, pod) (kube_pod_status_ready{cluster="homelab", namespace=~"chaos-lab|chaos-lab-b", condition="true"}) == 0)
             or
-            ((sum(kube_pod_status_ready{cluster="homelab", namespace="chaos-lab", pod=~"podinfo-.*", condition="true"}) or vector(0)) < 1)
+            label_replace((sum(kube_pod_status_ready{cluster="homelab", namespace="chaos-lab", pod=~"podinfo-.*", condition="true"}) or vector(0)) < 1, "namespace", "chaos-lab", "", "")
+            or
+            label_replace((sum(kube_pod_status_ready{cluster="homelab", namespace="chaos-lab-b", pod=~"podinfo-.*", condition="true"}) or vector(0)) < 1, "namespace", "chaos-lab-b", "", "")
           for: 5m
           labels:
             severity: warning
-            namespace: chaos-lab
           annotations:
-            summary: "a chaos-lab pod has not been Ready for 5 minutes, or no podinfo pod is Ready"
+            summary: "a pod in {{ $labels.namespace }} has not been Ready for 5 minutes, or no podinfo pod there is Ready"
