@@ -64,7 +64,7 @@ spec:
                 - name: GITHUB_APP_ID
                   value: "6062743"
                 - name: GITHUB_APP_INSTALLATION_ID
-                  value: "183346699"
+                  value: "189139564"
               # CHAOS_GATEWAY_KEY, GITHUB_APP_PRIVATE_KEY, GRAFANA_TOKEN,
               # SLACK_HISTORY_TOKEN: secret-generator.yaml (SOPS).
               envFrom:
