@@ -224,7 +224,8 @@ for sa in hermes:hermes sre:sre-crews sre:lab-remediate agent-access:claude-agen
   ns=${sa%%:*}
   S=(--as="system:serviceaccount:$sa" --as-group=system:serviceaccounts --as-group="system:serviceaccounts:$ns")
   for r in "get secrets -n sre" "list secrets -A" "list secrets -n chaos-lab"; do
-    expect deny "$sa: $r" "$K" "${S[@]}" auth can-i $r --quiet
+    read -ra q <<<"$r"
+    expect deny "$sa: $r" "$K" "${S[@]}" auth can-i "${q[@]}" --quiet
   done
   for sub in exec attach portforward proxy; do
     expect deny "$sa: create pods/$sub" "$K" "${S[@]}" auth can-i create pods --subresource="$sub" -n chaos-lab --quiet
@@ -238,7 +239,8 @@ for sa in hermes:hermes sre:sre-crews sre:lab-remediate agent-access:claude-agen
   expect deny "$sa: list clusterrolebindings" "$K" "${S[@]}" auth can-i list clusterrolebindings.rbac.authorization.k8s.io --quiet
   expect deny "$sa: create serviceaccounts/token" "$K" "${S[@]}" auth can-i create serviceaccounts --subresource=token -n sre --quiet
   for r in "list poddisruptionbudgets.policy -A" "list configmaps -A" "list nodes" "list applications.argoproj.io -n argocd" "list events -A" "list horizontalpodautoscalers.autoscaling -A"; do
-    expect allow "$sa: $r" "$K" "${S[@]}" auth can-i $r --quiet
+    read -ra q <<<"$r"
+    expect allow "$sa: $r" "$K" "${S[@]}" auth can-i "${q[@]}" --quiet
   done
 done
 echo "passed=$pass failed=$fail"
