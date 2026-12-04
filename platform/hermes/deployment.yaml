@@ -108,6 +108,11 @@ spec:
             - --max-failures=-1
             - --git-config=safe.directory:*
             - --exechook-command=/hooks/copy-skills.sh
+            # Check out only the skills (plus root files): Hermes mounts this
+            # tree at /git, and the rest of homelab-agents (chaos/catalog.yaml,
+            # the runner and crews code) is game-day ground truth it shouldn't
+            # read. Cone-format patterns, so cone and non-cone git agree.
+            - --sparse-checkout-file=/hooks/sparse-checkout
           volumeMounts:
             - name: skills
               mountPath: /git
