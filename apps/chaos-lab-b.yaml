@@ -1,0 +1,24 @@
+# Second sacrificial namespace (ADR-0043, playbook 10 step 8): B1 puts a
+# stuck pod here while F2 crash-loops chaos-lab, so the breaker sees two
+# namespaces in trouble. selfHeal off like chaos-lab (ADR-0041): sync_app is
+# what puts it back.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: chaos-lab-b
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/ssaav5-ai-labs/homelab-gitops.git
+    targetRevision: main
+    path: platform/chaos-lab-b
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: chaos-lab-b
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: false

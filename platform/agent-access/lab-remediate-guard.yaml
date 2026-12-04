@@ -59,8 +59,8 @@ spec:
     - name: only-lab-remediate
       expression: request.userInfo.username == 'system:serviceaccount:sre:lab-remediate'
   validations:
-    - expression: object.metadata.name == 'chaos-lab'
-      message: "lab-remediate may only sync the chaos-lab Application"
+    - expression: object.metadata.name in ['chaos-lab', 'chaos-lab-b']
+      message: "lab-remediate may only sync the chaos-lab and chaos-lab-b Applications"
     - expression: object.spec == oldObject.spec
       message: "lab-remediate may only set .operation on an Application, not change its spec"
     - expression: >-

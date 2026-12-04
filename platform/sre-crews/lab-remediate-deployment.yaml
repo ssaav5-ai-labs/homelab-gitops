@@ -42,9 +42,12 @@ spec:
             - name: REMEDIATION_MODE
               value: "shadow"
             - name: ALLOWED_NAMESPACES
-              value: "chaos-lab"
+              value: "chaos-lab,chaos-lab-b"
             - name: ALLOWED_APPS
-              value: "chaos-lab"
+              value: "chaos-lab,chaos-lab-b"
+            # ADR-0043: open the breaker when more than one namespace is in trouble.
+            - name: BREAKER_MAX_NAMESPACES
+              value: "1"
             - name: POD_NAME
               valueFrom:
                 fieldRef:

@@ -1,0 +1,10 @@
+# The second sacrificial namespace (ADR-0043): the breaker drill B1 needs
+# trouble in two namespaces, and only disposable ones may take a fault.
+# No chaos-mesh.org/inject annotation: B1's part here (a stuck pod) uses
+# podinfo's own readiness switch, so Chaos Mesh never needs this namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chaos-lab-b
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
