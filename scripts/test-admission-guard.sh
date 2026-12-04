@@ -167,6 +167,8 @@ expect deny  "get secrets (RBAC)"       "$K" "${AS[@]}" get secrets -A
 expect deny  "delete pods in hermes (RBAC)" "$K" "${AS[@]}" auth can-i delete pods -n hermes --quiet
 expect allow "delete pods in chaos-lab (RBAC)" "$K" "${AS[@]}" auth can-i delete pods -n chaos-lab --quiet
 expect allow "list pods cluster-wide (hermes-reader)" "$K" "${AS[@]}" get pods -A
+expect allow "list PDBs cluster-wide (hermes-reader)" "$K" "${AS[@]}" auth can-i list poddisruptionbudgets.policy -A --quiet
+expect deny  "delete PDBs (hermes-reader is read-only)" "$K" "${AS[@]}" auth can-i delete poddisruptionbudgets.policy -n chaos-lab --quiet
 expect deny  "create configmaps in sre" "$K" "${AS[@]}" auth can-i create configmaps -n sre --quiet
 # lab-actions' reset_breaker: its state ConfigMap only.
 LA=(--as=system:serviceaccount:sre:lab-actions --as-group=system:serviceaccounts --as-group=system:serviceaccounts:sre)
