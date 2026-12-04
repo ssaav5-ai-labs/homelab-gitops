@@ -121,6 +121,7 @@ YAML
   -f "$REPO/platform/chaos-lab/lab-remediate-rbac.yaml" -f "$REPO/platform/agent-access/lab-remediate-guard.yaml" >/dev/null
 "$K" apply -f "$REPO/platform/agent-access/namespace.yaml" -f "$REPO/platform/chaos-mesh/runner-rbac.yaml" >/dev/null
 "$K" apply -f "$REPO/platform/agent-access/rbac.yaml" -f "$REPO/platform/agent-access/impersonate-chaos-runner.yaml" >/dev/null
+"$K" apply -f "$REPO/platform/sre-crews/rbac.yaml" >/dev/null
 
 # Wait until the policies are type-checked and active (a fresh policy can lag a second).
 for _ in $(seq 1 30); do
@@ -202,5 +203,45 @@ expect deny  "claude-agent: impersonate hermes.hermes" "${CA[@]}" --as=system:se
 expect deny  "claude-agent: impersonate user admin" "${CA[@]}" --as=admin get pods -n chaos-lab
 expect deny  "claude-agent: chaos-runner + system:masters" "${CA[@]}" "${RUNNER[@]}" --as-group=system:masters get pods -n chaos-lab
 expect deny  "claude-agent: chaos-runner + uid" "${CA[@]}" "${RUNNER[@]}" --as-uid=1234 get pods -n chaos-lab
+
+# hermes-reader is a copy of the built-in view role plus extras. It must still
+# contain every rule of this API server's system:aggregate-to-view (catches a
+# Kubernetes upgrade that adds kinds to view), and each subject bound to it gets
+# the reads and none of the dangerous ones.
+reader_covers_view() {
+  python3 - "$("$K" get clusterrole system:aggregate-to-view -o json)" "$("$K" get clusterrole hermes-reader -o json)" <<'PY'
+import json, sys
+view, reader = (json.loads(a)["rules"] for a in sys.argv[1:3])
+have = {(g, r, v) for x in reader for g in x["apiGroups"] for r in x["resources"] for v in x["verbs"]}
+missing = sorted({(g, r, v) for x in view for g in x["apiGroups"] for r in x["resources"] for v in x["verbs"]} - have)
+for m in missing:
+    print("missing from hermes-reader:", m)
+sys.exit(1 if missing else 0)
+PY
+}
+expect allow "hermes-reader covers system:aggregate-to-view" reader_covers_view
+for sa in hermes:hermes sre:sre-crews sre:lab-remediate agent-access:claude-agent; do
+  ns=${sa%%:*}
+  S=(--as="system:serviceaccount:$sa" --as-group=system:serviceaccounts --as-group="system:serviceaccounts:$ns")
+  for r in "get secrets -n sre" "list secrets -A" "list secrets -n chaos-lab"; do
+    read -ra q <<<"$r"
+    expect deny "$sa: $r" "$K" "${S[@]}" auth can-i "${q[@]}" --quiet
+  done
+  for sub in exec attach portforward proxy; do
+    expect deny "$sa: create pods/$sub" "$K" "${S[@]}" auth can-i create pods --subresource="$sub" -n chaos-lab --quiet
+    expect deny "$sa: get pods/$sub" "$K" "${S[@]}" auth can-i get pods --subresource="$sub" -n chaos-lab --quiet
+  done
+  expect deny "$sa: get nodes/proxy" "$K" "${S[@]}" auth can-i get nodes --subresource=proxy --quiet
+  expect deny "$sa: get services/proxy" "$K" "${S[@]}" auth can-i get services --subresource=proxy -n chaos-lab --quiet
+  expect deny "$sa: list podchaos" "$K" "${S[@]}" auth can-i list podchaos.chaos-mesh.org -n chaos-lab --quiet
+  expect deny "$sa: list podchaos -A" "$K" "${S[@]}" auth can-i list podchaos.chaos-mesh.org -A --quiet
+  expect deny "$sa: list roles" "$K" "${S[@]}" auth can-i list roles.rbac.authorization.k8s.io -A --quiet
+  expect deny "$sa: list clusterrolebindings" "$K" "${S[@]}" auth can-i list clusterrolebindings.rbac.authorization.k8s.io --quiet
+  expect deny "$sa: create serviceaccounts/token" "$K" "${S[@]}" auth can-i create serviceaccounts --subresource=token -n sre --quiet
+  for r in "list poddisruptionbudgets.policy -A" "list configmaps -A" "list nodes" "list applications.argoproj.io -n argocd" "list events -A" "list horizontalpodautoscalers.autoscaling -A"; do
+    read -ra q <<<"$r"
+    expect allow "$sa: $r" "$K" "${S[@]}" auth can-i "${q[@]}" --quiet
+  done
+done
 echo "passed=$pass failed=$fail"
 (( fail == 0 ))
