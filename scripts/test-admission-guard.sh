@@ -2,7 +2,8 @@
 # Test the lab-remediate admission guard (platform/agent-access/lab-remediate-guard.yaml)
 # and its RBAC against a throwaway local kube-apiserver (envtest binaries, no
 # cluster needed). Impersonates system:serviceaccount:sre:lab-remediate and
-# checks what the policy and RBAC allow and deny.
+# checks what the policy and RBAC allow and deny. Also checks that claude-agent
+# can impersonate chaos.chaos-runner and nobody else, and what chaos-runner may do.
 #
 # Usage: scripts/test-admission-guard.sh   (scratch in ${SCRATCH:-/tmp/agent/admission-guard})
 set -euo pipefail
@@ -77,6 +78,20 @@ spec:
       schema:
         openAPIV3Schema: {type: object, x-kubernetes-preserve-unknown-fields: true}
 ---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata: {name: podchaos.chaos-mesh.org}
+spec:
+  group: chaos-mesh.org
+  scope: Namespaced
+  names: {kind: PodChaos, plural: podchaos, singular: podchaos}
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema: {type: object, x-kubernetes-preserve-unknown-fields: true}
+---
 {apiVersion: v1, kind: Namespace, metadata: {name: sre}}
 ---
 {apiVersion: v1, kind: Namespace, metadata: {name: argocd}}
@@ -89,7 +104,7 @@ spec:
 ---
 {apiVersion: v1, kind: Node, metadata: {name: k3s-03}}
 YAML
-"$K" wait --for=condition=Established crd/applications.argoproj.io >/dev/null
+"$K" wait --for=condition=Established crd/applications.argoproj.io crd/podchaos.chaos-mesh.org >/dev/null
 "$K" apply -f - >/dev/null <<'YAML'
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -104,6 +119,8 @@ YAML
 "$K" apply -f "$REPO/platform/hermes/rbac.yaml" -f "$REPO/platform/sre-crews/lab-remediate-rbac.yaml" \
   -f "$REPO/platform/sre-crews/lab-actions-rbac.yaml" \
   -f "$REPO/platform/chaos-lab/lab-remediate-rbac.yaml" -f "$REPO/platform/agent-access/lab-remediate-guard.yaml" >/dev/null
+"$K" apply -f "$REPO/platform/agent-access/namespace.yaml" -f "$REPO/platform/chaos-mesh/runner-rbac.yaml" >/dev/null
+"$K" apply -f "$REPO/platform/agent-access/rbac.yaml" -f "$REPO/platform/agent-access/impersonate-chaos-runner.yaml" >/dev/null
 
 # Wait until the policies are type-checked and active (a fresh policy can lag a second).
 for _ in $(seq 1 30); do
@@ -159,5 +176,31 @@ expect deny  "lab-actions: update another configmap" "$K" "${LA[@]}" auth can-i 
 expect deny  "lab-actions: create configmaps" "$K" "${LA[@]}" auth can-i create configmaps -n sre --quiet
 expect deny  "lab-actions: get secrets in sre" "$K" "${LA[@]}" auth can-i get secrets -n sre --quiet
 expect deny  "lab-actions: patch nodes" "$K" "${LA[@]}" auth can-i patch nodes --quiet
+
+# claude-agent with its own token (not admin impersonating it): it may impersonate
+# chaos.chaos-runner and nobody else, and chaos-runner stays inside chaos-lab.
+CT=$("$K" -n agent-access create token claude-agent --duration=10m)
+CA=("$K" --token="$CT")
+RUNNER=(--as=system:serviceaccount:chaos:chaos-runner)
+expect deny  "claude-agent: create podchaos in chaos-lab itself" "${CA[@]}" auth can-i create podchaos.chaos-mesh.org -n chaos-lab --quiet
+expect allow "claude-agent: impersonate chaos-runner" "${CA[@]}" "${RUNNER[@]}" auth can-i create podchaos.chaos-mesh.org -n chaos-lab --quiet
+expect allow "chaos-runner: port-forward in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i create pods --subresource=portforward -n chaos-lab --quiet
+expect allow "chaos-runner: port-forward (websocket get) in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i get pods --subresource=portforward -n chaos-lab --quiet
+expect deny  "chaos-runner: exec (websocket get) in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i get pods --subresource=exec -n chaos-lab --quiet
+expect allow "chaos-runner: get pods in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i get pods -n chaos-lab --quiet
+expect deny  "chaos-runner: delete pods in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i delete pods -n chaos-lab --quiet
+expect deny  "chaos-runner: exec in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i create pods --subresource=exec -n chaos-lab --quiet
+expect deny  "chaos-runner: get secrets in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i get secrets -n chaos-lab --quiet
+for ns in hermes sre argocd chaos agent-access kube-system; do
+  expect deny "chaos-runner: create podchaos in $ns" "${CA[@]}" "${RUNNER[@]}" auth can-i create podchaos.chaos-mesh.org -n "$ns" --quiet
+  expect deny "chaos-runner: port-forward in $ns" "${CA[@]}" "${RUNNER[@]}" auth can-i create pods --subresource=portforward -n "$ns" --quiet
+done
+expect deny  "chaos-runner: impersonate further" "${CA[@]}" "${RUNNER[@]}" auth can-i impersonate serviceaccounts -n chaos --quiet
+expect deny  "claude-agent: impersonate chaos.default" "${CA[@]}" --as=system:serviceaccount:chaos:default get pods -n chaos-lab
+expect deny  "claude-agent: impersonate sre.lab-remediate" "${CA[@]}" --as=system:serviceaccount:sre:lab-remediate get pods -n chaos-lab
+expect deny  "claude-agent: impersonate hermes.hermes" "${CA[@]}" --as=system:serviceaccount:hermes:hermes get pods -n chaos-lab
+expect deny  "claude-agent: impersonate user admin" "${CA[@]}" --as=admin get pods -n chaos-lab
+expect deny  "claude-agent: chaos-runner + system:masters" "${CA[@]}" "${RUNNER[@]}" --as-group=system:masters get pods -n chaos-lab
+expect deny  "claude-agent: chaos-runner + uid" "${CA[@]}" "${RUNNER[@]}" --as-uid=1234 get pods -n chaos-lab
 echo "passed=$pass failed=$fail"
 (( fail == 0 ))

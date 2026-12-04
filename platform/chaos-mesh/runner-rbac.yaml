@@ -1,6 +1,8 @@
 # The chaos-runner (playbook 10 step 8) may create and delete Chaos Mesh
-# objects in chaos-lab, and nothing else. It lives in its own namespace;
-# the CronJob and its read-only cluster role arrive with step 8.
+# objects in chaos-lab, and port-forward to chaos-lab pods (the readiness
+# drill toggles podinfo's /readyz through a port-forward). Nothing else.
+# It lives in its own namespace; the CronJob and its read-only cluster role
+# arrive with step 8.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -28,6 +30,15 @@ rules:
       - stresschaos
       - schedules
     verbs: ["get", "list", "watch", "create", "delete"]
+  # kubectl port-forward reads the pod, then opens pods/portforward. Since
+  # kubectl switched to WebSockets the upgrade arrives as a GET, so the API
+  # server checks get and create on the subresource. No pods/exec.
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["pods/portforward"]
+    verbs: ["get", "create"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding

@@ -1,0 +1,32 @@
+# claude-agent may act as chaos.chaos-runner, and as nobody else (playbook 10
+# drills). The rule is pinned with resourceNames, so impersonating any other
+# ServiceAccount, user or group is still refused. Impersonating a
+# ServiceAccount username needs no group rule: the API server adds the SA's
+# own groups (system:serviceaccounts, system:serviceaccounts:chaos) itself.
+#
+# Temporary: remove this file when step 8's chaos-runner CronJob exists and
+# the drills run in-cluster as chaos-runner.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: claude-agent-impersonate-chaos-runner
+  namespace: chaos
+rules:
+  - apiGroups: [""]
+    resources: ["serviceaccounts"]
+    resourceNames: ["chaos-runner"]
+    verbs: ["impersonate"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: claude-agent-impersonate-chaos-runner
+  namespace: chaos
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: claude-agent-impersonate-chaos-runner
+subjects:
+  - kind: ServiceAccount
+    name: claude-agent
+    namespace: agent-access
