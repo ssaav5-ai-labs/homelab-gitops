@@ -335,6 +335,7 @@
                     <div>
                       <label class="block text-[11px] font-medium text-emerald-300/80 mb-1">Official Distillery Story & Write-Up</label>
                       <textarea id="form-official-story" rows="2" placeholder="Paste or edit the official distillery background from 24daysofrum.com..." class="w-full bg-emeraldDeep/90 border border-brass/25 rounded-xl p-2.5 text-xs text-emerald-100 placeholder-emerald-500/50 focus:outline-none focus:border-brass"></textarea>
+                      <a id="form-official-link" href="#" target="_blank" rel="noopener" class="inline-block mt-1 text-[11px] text-brass hover:text-brassLight underline">Read the full official write-up on 24daysofrum.com ↗</a>
                     </div>
                     <div>
                       <label class="block text-[11px] font-medium text-emerald-300/80 mb-1">Official Producer Tasting Notes (Nose / Palate / Finish)</label>
@@ -693,6 +694,252 @@
       5: '5/5 — Liqueur-Like / Dessert'
     };
 
+    // Bottle details for every door, from the official Green Edition page
+    // (https://24daysofrum.com/pages/green-edition). Write-ups are short summaries;
+    // the full official text is one click away via the link in each day.
+    const GREEN_EDITION = [
+      {
+        "day": 1,
+        "name": "Patridom XO Cask",
+        "origin": "Dominican Republic",
+        "abv": 40,
+        "style": "Spanish / Solera",
+        "age": "Aged in ex-bourbon American and French oak",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/RP40_Patridom_XO_Cask_1.png?v=1789710912&width=750",
+        "officialStory": "The oldest and strongest expression in the Patridom range, made by Alcoholes Finos Dominicanos from sugarcane they grow themselves, so the rum is purely Dominican."
+      },
+      {
+        "day": 2,
+        "name": "Villa Rica 23",
+        "origin": "Mexico",
+        "abv": "",
+        "style": "Molasses - Spanish Column",
+        "age": "23 years in old Canadian white oak",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/Villa_Rica_700_ml_no_reflection_no_background.png?v=1789710998&width=750",
+        "officialStory": "A handcrafted rum from Córdoba in Veracruz, made by the family-run Licores Veracruz. Cane distillates laid down since 1984 age in old Canadian white oak at about 860 m above sea level in a humid subtropical climate."
+      },
+      {
+        "day": 3,
+        "name": "Worthy Park Select",
+        "origin": "Jamaica",
+        "abv": "",
+        "style": "Molasses - English Pot",
+        "age": "Blend of 4–12 year rums in once-used ex-bourbon American oak",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/18530_3e42.png?v=1789711128&width=750",
+        "officialStory": "Jamaican-owned and made at Worthy Park Estate: 100% copper pot still rum, a medium-bodied blend of rums aged 4 to 12 years at the distillery in once-used ex-bourbon barrels."
+      },
+      {
+        "day": 4,
+        "name": "Ron San Miguel Solera 1952",
+        "origin": "Ecuador",
+        "abv": "",
+        "style": "Spanish / Solera",
+        "age": "Solera-aged tafias in American oak",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/San_Miguel_Solera_max_25MP_max20MB.png?v=1789711298&width=750",
+        "officialStory": "An Ecuadorian rum from Cuenca that honours the brand's founders. The best reserves of aged tafia are blended through a solera in American oak, giving an amber rum with light, sweet aromas."
+      },
+      {
+        "day": 5,
+        "name": "Cane Island Single Estate Australia 4 YO",
+        "origin": "Australia",
+        "abv": "",
+        "style": "Molasses - English Pot",
+        "age": "4 years",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/Cane_Island_Australia.png?v=1789711395&width=750",
+        "officialStory": "A single-estate rum from Beenleigh, Australia's oldest registered distillery in Queensland. It is 100% pot still rum from the copper vat still known as \"The Old Copper\", with balanced fruit and a touch of funk."
+      },
+      {
+        "day": 6,
+        "name": "Carúpano Reserva 12 Exclusiva",
+        "origin": "Venezuela",
+        "abv": "",
+        "style": "Molasses - Spanish Column",
+        "age": "12 years in sealed American white oak",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/Copy_of_01.190.png?v=1789711542&width=750",
+        "officialStory": "From Destilería Carúpano at Hacienda Altamira (founded 1762) in eastern Venezuela, a family business now in its fourth generation. Aged 12 years in American white oak, using local spring water."
+      },
+      {
+        "day": 7,
+        "name": "New Grove Bourbon Cask",
+        "origin": "Mauritius",
+        "abv": "",
+        "style": "Molasses - Spanish Column",
+        "age": "Virgin and ex-bourbon French oak casks",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/NewGrove_Authentic_BourbonCask_copy.png?v=1789711580&width=750",
+        "officialStory": "A full-bodied single-estate rum from Grays on Mauritius, distilled in column stills from the estate's own molasses and aged in virgin and ex-bourbon casks for vanilla, caramel and light smoky spice."
+      },
+      {
+        "day": 8,
+        "name": "1731 Fine & Rare Guatemala Gran Reserva",
+        "origin": "Guatemala",
+        "abv": "",
+        "style": "Molasses - Spanish Column",
+        "age": "Aged in American oak",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/1731-Guatemala-Gran-Reserve-Bottle.png?v=1789711641&width=750",
+        "officialStory": "An unadorned Guatemalan rum with no additives, made from molasses by column distillation at the Darsa distillery and aged in American oak in the distillery's own warehouses."
+      },
+      {
+        "day": 9,
+        "name": "Ron Cartavio XO",
+        "origin": "Peru",
+        "abv": "",
+        "style": "Spanish / Solera",
+        "age": "18 years, Solera-Criadera in American, French and Slovenian oak",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/Product_picture_website.png?v=1789711700&width=750",
+        "officialStory": "Cartavio's top Peruvian blend, first released in 2009 for the company's 80th anniversary. Its oldest rums are married through a Solera-Criadera system across tens of thousands of oak barrels."
+      },
+      {
+        "day": 10,
+        "name": "Naga Siam Edition",
+        "origin": "Indonesia",
+        "abv": "",
+        "style": "Molasses - Spanish Column",
+        "age": "Aged in 200 L American oak in an underground cellar",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/Naga_Product_picture_website.png?v=1789711753&width=750",
+        "officialStory": "Made from Indonesian cane molasses, distilled five times in column stills and aged in 200 L American oak barrels in a cellar below ground, which keeps the temperature steady."
+      },
+      {
+        "day": 11,
+        "name": "Ron Cihuatán Cinabrio",
+        "origin": "El Salvador",
+        "abv": "",
+        "style": "Molasses - Spanish Column",
+        "age": "Ex-bourbon American white oak",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/CINABRIO_BOTTLE.png?v=1789711809&width=750",
+        "officialStory": "Named for Kinich Ahau, the Mayan sun god. Made cane to bottle at a craft distillery beside a sugar mill in El Salvador's Cihuatán valley, using a multi-column still and ex-bourbon barrels."
+      },
+      {
+        "day": 12,
+        "name": "Plantation Barbados 5 YO",
+        "origin": "Barbados",
+        "abv": "",
+        "style": "Blend",
+        "age": "3–4 years in American oak, then 1–2 years in Ferrand French oak",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/Plantation_Barbados_5_Years_Packshot_70cl.png?v=1789711920&width=750",
+        "officialStory": "A tropical Barbadian blend aged three to four years in American oak, then finished for one to two years in Ferrand cognac casks, which add wood and nutmeg."
+      },
+      {
+        "day": 13,
+        "name": "Rhum J.M Terroir Volcanique",
+        "origin": "Martinique",
+        "abv": "",
+        "style": "Cane Juice - Agricole",
+        "age": "At least 3 years in new American oak with two toast levels",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/Packshot_JM_Terroir_volcanique.png?v=1789711984&width=750",
+        "officialStory": "An aged rhum agricole from the J.M estate at the foot of Mount Pelée, made from fresh cane juice. It ages in American oak given two kinds of heating, one intense and one extreme."
+      },
+      {
+        "day": 14,
+        "name": "Cane Island Trinidad Single Estate",
+        "origin": "Trinidad",
+        "abv": "",
+        "style": "Molasses - Spanish Column",
+        "age": "8 years in American white oak",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/cane_island_-_trinidad_8.png?v=1789712034&width=750",
+        "officialStory": "A single-estate rum from Trinidad Distillers Limited, distilled in traditional column stills and matured for 8 years in American white oak in Trinidad's tropical climate."
+      },
+      {
+        "day": 15,
+        "name": "Toucan No. 4",
+        "origin": "French Guiana",
+        "abv": 48,
+        "style": "Cane Juice - Agricole",
+        "age": "About 4 years in a bas-Armagnac barrel (from 2015)",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/toucan.png?v=1789712238&width=750",
+        "officialStory": "The first aged rum from Toucan: cane-juice rhum from the Saint-Maurice distillery, the only distillery in French Guiana and the closest to the equator, aged in a bas-Armagnac barrel. Limited release at 48%."
+      },
+      {
+        "day": 16,
+        "name": "Coloma 12 YO",
+        "origin": "Colombia",
+        "abv": "",
+        "style": "Molasses - Spanish Column",
+        "age": "12 years in ex-bourbon, finished in ex-coffee-liqueur casks",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/coloma.png?v=1789712514&width=750",
+        "officialStory": "From Hacienda Coloma in Fusagasugá, in the heart of Colombia. Distilled from two varieties of cane juice, aged 12 years in ex-bourbon casks and finished in casks that held coffee liqueur."
+      },
+      {
+        "day": 17,
+        "name": "By the Dutch Batavia Arrack",
+        "origin": "Indonesia",
+        "abv": "",
+        "style": "Blend",
+        "age": "Aged in oak up to 8 years",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/batavia.png?v=1789712694&width=750",
+        "officialStory": "Batavia arrack from Java, a style dating to the 17th century: pot-still spirit from cane molasses, fermented with red rice, then aged in oak and blended in the Netherlands."
+      },
+      {
+        "day": 18,
+        "name": "Chairman’s Reserve Legacy",
+        "origin": "Saint Lucia",
+        "abv": "",
+        "style": "Blend",
+        "age": "No age statement, blend of ages and barrel types",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/Chairman_s_Legacy.png?v=1789712769&width=750",
+        "officialStory": "A St. Lucia Distillers blend of pot and column still rums, including cane-juice distillate, from rums of different ages and barrel types. Each batch is tasted by the head blender."
+      },
+      {
+        "day": 19,
+        "name": "Novo Fogo Chameleon",
+        "origin": "Brazil",
+        "abv": "",
+        "style": "Cane Juice - Agricole",
+        "age": "1 year in repurposed American oak (ex-bourbon)",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/02-Novo-Fogo-Chameleon.png?v=1789712794&width=750",
+        "officialStory": "An organic cachaça from Brazil that sits between Novo Fogo's silver and barrel-aged expressions. Hand-cut cane is pressed on site, wild-fermented, pot distilled and aged one year in ex-bourbon oak."
+      },
+      {
+        "day": 20,
+        "name": "William Hinton 5 Cask Blend",
+        "origin": "Madeira (Portugal)",
+        "abv": "",
+        "style": "Cane Juice - Agricole",
+        "age": "3 years across 5 casks (Madeira wine, whiskey, brandy and fortified wines)",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/vina1001_front_1.png?v=1789712885&width=750",
+        "officialStory": "Agricole rum from Madeira island, a batch made for the 24 Days of Rum calendar: rums aged three years in five different casks that previously held wines and spirits, then blended."
+      },
+      {
+        "day": 21,
+        "name": "Whistler Master Solera",
+        "origin": "South Africa",
+        "abv": "",
+        "style": "Spanish / Solera",
+        "age": "Solera with 7 barrel types (wines, bourbon, whiskey, brandy, port)",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/Whistler_Special_Edition_1_1.png?v=1789712943&width=750",
+        "officialStory": "From South Africa's largest dedicated rum distillery, on a farm in the Free State. A strong rum softened by fruit from port barrels, matured through a solera of seven different cask types."
+      },
+      {
+        "day": 22,
+        "name": "Damoiseau Rhum Vieux Agricole",
+        "origin": "Guadeloupe",
+        "abv": "",
+        "style": "Cane Juice - Agricole",
+        "age": "At least 3 years in ex-bourbon barrels",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/rhum-vieux-VO-damoiseau-42-degres.png?v=1789713042&width=750",
+        "officialStory": "A rhum agricole from Guadeloupe made from fresh cane juice, fermented 24–36 hours with local yeasts, distilled in a Creole column still and aged in ex-bourbon barrels."
+      },
+      {
+        "day": 23,
+        "name": "J. Gow Spiced Rum",
+        "origin": "Scotland (Orkney)",
+        "abv": 40,
+        "style": "Spiced / Flavored",
+        "age": "Pot distilled on Lamb Holm, spiced",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/j-gow-scottish-spiced-rum.png?v=1789713069&width=750",
+        "officialStory": "A dry pot-still spiced rum (under 5 g/L sugar) distilled and matured on the tiny island of Lamb Holm in Orkney, flavoured with caramel and natural spices including two secret ingredients."
+      },
+      {
+        "day": 24,
+        "name": "Pusser's Rum Gunpowder Proof",
+        "origin": "Guyana",
+        "abv": 54.5,
+        "style": "Navy / Demerara",
+        "age": "At least 3 years in charred ex-bourbon oak",
+        "imageUrl": "https://24daysofrum.com/cdn/shop/files/GP_EU.png?v=1789713119&width=750",
+        "officialStory": "Blended to the Royal Navy's Admiralty specification from Demerara molasses and wooden pot stills in Guyana, and bottled at gunpowder proof, 54.5% ABV."
+      }
+    ];
+
     function createInitialData() {
       const days = [];
       for (let i = 1; i <= 24; i++) {
@@ -719,32 +966,11 @@
           notes: ''
         };
 
-        if (i === 1) {
-          entry.name = 'Patridom XO Cask';
-          entry.origin = 'Dominican Republic';
-          entry.abv = 40;
-          entry.style = 'Spanish / Solera';
-          entry.age = 'Tropically Aged in Ex-Bourbon American & French Oak Casks';
-          entry.imageUrl = 'https://24daysofrum.com/cdn/shop/files/RP40_Patridom_XO_Cask_1.png?v=1789710912&width=750';
-          entry.officialStory = 'Crafted in the Dominican Republic from fresh sugar cane juice and molasses by Alcoholes Finos Dominicanos, Patridom XO Cask is aged in a warm tropical climate in a combination of ex-bourbon American oak and French oak casks to achieve remarkable depth and roundness.';
-          entry.officialTasting = 'Nose: Inviting aromas of sweet vanilla, creamy caramel, toasted coconut, and ripe dried fruits. Palate: Smooth, rich, and velvety with layers of fudge, toffee, coconut, toasted oak, and subtle baking spice. Finish: Long, warm, and pleasantly sweet with lingering vanilla and gentle wood spice.';
-        } else if (i === 23) {
-          entry.name = 'J. Gow Spiced Rum';
-          entry.origin = 'Scotland / Orkney';
-          entry.abv = 40;
-          entry.style = 'Spiced / Flavored';
-          entry.age = 'Island Pot-Distilled & Infused with Orkney Botanicals';
-          entry.officialStory = 'Distilled on the tiny uninhabited tidal island of Lamb Holm in Orkney, Scotland, J. Gow Spiced Rum is crafted from scratch using fermented molasses in copper pot stills and infused with locally foraged Orkney botanicals, including meadowsweet, sea buckthorn, and warm spices.';
-          entry.officialTasting = 'Nose: Sweet vanilla pod, warm cinnamon bark, and bright coastal citrus. Palate: Rich caramel and honeyed meadowsweet balanced by zesty sea buckthorn, ginger, and clove. Finish: Smooth, warming spice with a subtle maritime salinity.';
-        } else if (i === 24) {
-          entry.name = "Pusser's Rum Gunpowder Proof";
-          entry.origin = 'Guyana';
-          entry.abv = 54.5;
-          entry.style = 'Navy / Demerara';
-          entry.age = 'Traditional Wooden Coffey & Pot Still Demerara Blend';
-          entry.officialStory = "Produced in strict accordance with the British Royal Navy's original Admiralty blending specifications, Pusser's Gunpowder Proof is bottled at traditional gunpowder proof (54.5% ABV) — the strength at which gunpowder soaked in rum would still ignite.";
-          entry.officialTasting = 'Nose: Deep Demerara molasses, treacle, burnt brown sugar, and dried dark fruits. Palate: Full-bodied and commanding with dark chocolate, espresso, leather, baking spices, and charred oak. Finish: Long, warm, and intensely rich with lingering toffee and spice.';
-        }
+        Object.assign(entry, GREEN_EDITION[i - 1]);
+        entry.officialUrl = `https://24daysofrum.com/pages/green-edition#day-${i}`;
+        if (i === 1) entry.officialTasting = 'Nose: Inviting aromas of sweet vanilla, creamy caramel, toasted coconut, and ripe dried fruits. Palate: Smooth, rich, and velvety with layers of fudge, toffee, coconut, toasted oak, and subtle baking spice. Finish: Long, warm, and pleasantly sweet with lingering vanilla and gentle wood spice.';
+        if (i === 23) entry.officialTasting = 'Nose: Sweet vanilla pod, warm cinnamon bark, and bright coastal citrus. Palate: Rich caramel and honeyed meadowsweet balanced by zesty sea buckthorn, ginger, and clove. Finish: Smooth, warming spice with a subtle maritime salinity.';
+        if (i === 24) entry.officialTasting = 'Nose: Deep Demerara molasses, treacle, burnt brown sugar, and dried dark fruits. Palate: Full-bodied and commanding with dark chocolate, espresso, leather, baking spices, and charred oak. Finish: Long, warm, and intensely rich with lingering toffee and spice.';
         days.push(entry);
       }
       return days;
@@ -1243,6 +1469,7 @@
 
       document.getElementById('form-image-url').value = modalDraft.imageUrl || '';
       document.getElementById('form-official-story').value = modalDraft.officialStory || '';
+      document.getElementById('form-official-link').href = `https://24daysofrum.com/pages/green-edition#day-${modalDraft.day}`;
       document.getElementById('form-official-tasting').value = modalDraft.officialTasting || '';
       updateModalImagePreview(modalDraft.imageUrl || '');
       updateSpoilerShieldUI();
