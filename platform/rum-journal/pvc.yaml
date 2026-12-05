@@ -1,0 +1,15 @@
+# The journal itself (journal.json plus rolling backups). Kept if the app is deleted (ADR-0032).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rum-journal-data
+  namespace: rum-journal
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: local-path

@@ -1,0 +1,25 @@
+# First AI-factory product: the 24 Days of Rum tasting journal. Its code lives in platform/rum-journal/app/
+# until it moves to its own repo.
+# Uses the platform project until a products AppProject exists (bootstrap/project.yaml is applied by hand).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rum-journal
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/ssaav5-ai-labs/homelab-gitops.git
+    targetRevision: main
+    path: platform/rum-journal
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: rum-journal
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true

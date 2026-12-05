@@ -28,6 +28,9 @@ jobs:
       - name: test-grafana-alerts
         run: scripts/test-grafana-alerts.sh
 
+      - name: rum-journal unit tests
+        run: PYTHONPATH=platform/rum-journal/app python3 -m unittest discover -s platform/rum-journal/app/tests -v
+
       - name: yaml-parse
         run: |
           pip install -q pyyaml
@@ -70,4 +73,5 @@ jobs:
           ./kustomize build --enable-alpha-plugins platform/hermes > /tmp/hermes.yaml
           ./kustomize build --enable-alpha-plugins platform/sre-crews > /tmp/sre-crews.yaml
           ./kustomize build platform/agent-access > /tmp/agent-access.yaml
-          ./kubeconform -strict -summary -ignore-missing-schemas /tmp/hermes.yaml /tmp/sre-crews.yaml /tmp/agent-access.yaml
+          ./kustomize build platform/rum-journal > /tmp/rum-journal.yaml
+          ./kubeconform -strict -summary -ignore-missing-schemas /tmp/hermes.yaml /tmp/sre-crews.yaml /tmp/agent-access.yaml /tmp/rum-journal.yaml

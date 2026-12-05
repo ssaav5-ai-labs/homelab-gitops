@@ -1,0 +1,21 @@
+# LAN only, like the other lab UIs. Remote access waits on the Tailscale open question.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rum-journal
+  namespace: rum-journal
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: rum.192.168.86.210.nip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: rum-journal
+                port:
+                  name: http
