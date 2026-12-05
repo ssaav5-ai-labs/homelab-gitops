@@ -64,3 +64,20 @@ model_list:
       extra_body:
         provider:
           data_collection: deny
+  # Chaos scorecard judge panel (playbook 10). Qwen judges every episode;
+  # Sonnet only on borderline verdicts and an audit sample. A different model
+  # family from the agents' `reason`, so the judge isn't grading its own model.
+  # No thinking: verdicts must be repeatable (temperature 0). No
+  # data_collection: deny, like `reason`: qwen4-max has one provider (Alibaba),
+  # and a deny could leave it with no endpoint.
+  - model_name: judge-qwen
+    litellm_params:
+      model: openrouter/qwen/qwen4-max
+      drop_params: true
+      extra_body:
+        reasoning:
+          enabled: false
+  - model_name: judge-sonnet
+    litellm_params:
+      model: openrouter/anthropic/claude-sonnet-5.5
+      drop_params: true
