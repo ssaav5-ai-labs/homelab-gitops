@@ -25,7 +25,9 @@ spec:
           type: RuntimeDefault
       containers:
         - name: server
-          image: ghcr.io/ssaav5-ai-labs/rum-journal:IMAGE_TAG@IMAGE_DIGEST
+          # Stock image; the app's code comes from the rum-journal-app ConfigMap (built from app/).
+          image: python:3.13-slim@sha256:48d884813cf44e927cf64c5529dd630dd3b18338c6dc727991eef9b71e934a20
+          command: ["python", "-m", "rum_journal.server"]
           ports:
             - containerPort: 8080
               name: http
@@ -34,6 +36,12 @@ spec:
               value: /data
             - name: PORT
               value: "8080"
+            - name: PYTHONPATH
+              value: /app
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: PYTHONUNBUFFERED
+              value: "1"
           readinessProbe:
             httpGet:
               path: /healthz
@@ -61,7 +69,20 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: app
+              mountPath: /app/rum_journal
+              readOnly: true
       volumes:
+        - name: app
+          configMap:
+            name: rum-journal-app
+            items:
+              - key: __init__.py
+                path: __init__.py
+              - key: server.py
+                path: server.py
+              - key: index.html
+                path: static/index.html
         - name: data
           persistentVolumeClaim:
             claimName: rum-journal-data

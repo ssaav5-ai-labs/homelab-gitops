@@ -28,6 +28,9 @@ jobs:
       - name: test-grafana-alerts
         run: scripts/test-grafana-alerts.sh
 
+      - name: rum-journal unit tests
+        run: PYTHONPATH=platform/rum-journal/app python3 -m unittest discover -s platform/rum-journal/app/tests -v
+
       - name: yaml-parse
         run: |
           pip install -q pyyaml

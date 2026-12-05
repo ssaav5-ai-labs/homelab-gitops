@@ -1,4 +1,5 @@
-# First AI-factory product: the 24 Days of Rum tasting journal (code: ssaav5-ai-labs/rum-journal).
+# First AI-factory product: the 24 Days of Rum tasting journal. Its code lives in platform/rum-journal/app/
+# until it moves to its own repo.
 # Uses the platform project until a products AppProject exists (bootstrap/project.yaml is applied by hand).
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -20,3 +21,5 @@ spec:
     automated:
       prune: true
       selfHeal: true
+    syncOptions:
+      - ServerSideApply=true

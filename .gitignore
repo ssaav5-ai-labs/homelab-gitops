@@ -3,3 +3,4 @@
 keys.txt
 *.agekey
 *.dec.yaml
+__pycache__/

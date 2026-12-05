@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>24 Days of Rum — Green Edition Tasting Journal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            emeraldDeep: '#061a14',
+            emeraldCard: '#0b261e',
+            emeraldHover: '#10352a',
+            mahogany: '#2c1512',
+            mahoganyLight: '#3f1e1a',
+            brass: '#d4a359',
+            brassLight: '#e8c182',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #061a14; }
+    ::-webkit-scrollbar-thumb { background: #1e463a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d4a359; }
+    .gold-border-glow {
+      box-shadow: 0 0 20px rgba(212, 163, 89, 0.14);
+    }
+  </style>
+</head>
+<body class="bg-emeraldDeep text-stone-100 font-sans min-h-screen antialiased selection:bg-brass selection:text-emeraldDeep">
+
+  <!-- TOP NAVIGATION & SUMMARY HEADER -->
+  <header class="sticky top-0 z-30 bg-emeraldDeep/95 backdrop-blur-md border-b border-brass/25">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Brand Title -->
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brass to-amber-700 flex items-center justify-center shadow-lg text-emeraldDeep font-serif font-bold text-xl shrink-0">
+            24
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-brassLight">
+                24 Days of Rum
+              </h1>
+              <span class="px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider rounded-full bg-emeraldCard text-emerald-300 border border-emerald-500/30">
+                Green Edition
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-emerald-200/75">
+              Personal Tasting Journal, Flavor Lexicon & Bottle Tracker
+            </p>
+          </div>
+        </div>
+
+        <!-- View Switcher & Data Actions -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <!-- View Tabs -->
+          <div class="inline-flex rounded-xl bg-emeraldCard p-1 border border-brass/20">
+            <button id="tab-calendar" onclick="switchView('calendar')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-brass text-emeraldDeep shadow">
+              Advent Grid
+            </button>
+            <button id="tab-analytics" onclick="switchView('analytics')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-emerald-200 hover:text-white">
+              Leaderboard & Stats
+            </button>
+          </div>
+
+          <!-- Export / Import Buttons -->
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="openBulkParseModal()" title="Bulk Import All 24 Days from Page" class="px-3 py-2 rounded-xl bg-gradient-to-r from-brass to-brassLight text-emeraldDeep hover:brightness-105 text-xs font-bold flex items-center gap-1.5 shadow transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+              <span>Bulk Import All 24</span>
+            </button>
+            <button type="button" onclick="openQuickParseModal()" title="Quick-Parse Single Day Text" class="px-3 py-2 rounded-xl bg-brass/20 hover:bg-brass/30 border border-brass/50 text-xs font-semibold text-brassLight flex items-center gap-1.5 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <span class="hidden sm:inline">Single Day</span>
+            </button>
+            <button type="button" onclick="exportJSON()" title="Download JSON Backup" class="px-3 py-2 rounded-xl bg-emeraldCard hover:bg-emeraldHover border border-brass/25 text-xs font-medium text-brassLight flex items-center gap-1.5 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span class="hidden sm:inline">Backup JSON</span>
+            </button>
+            <label title="Import JSON Backup" class="cursor-pointer px-3 py-2 rounded-xl bg-emeraldCard hover:bg-emeraldHover border border-brass/25 text-xs font-medium text-emerald-200 flex items-center gap-1.5 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span class="hidden sm:inline">Import</span>
+              <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="exportCSV()" title="Export Spreadsheet CSV" class="px-3 py-2 rounded-xl bg-mahogany hover:bg-mahoganyLight border border-brass/25 text-xs font-medium text-amber-200 flex items-center gap-1.5 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span class="hidden sm:inline">CSV</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Progress Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-3 border-t border-brass/15">
+        <div class="bg-emeraldCard/80 rounded-xl px-3.5 py-2.5 border border-brass/15 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-emerald-300/70">Progress</p>
+            <p id="stat-progress" class="text-base sm:text-lg font-bold text-white">0 / 24 Tasted</p>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-emeraldDeep flex items-center justify-center text-xs font-bold text-brass border border-brass/30" id="stat-percent">
+            0%
+          </div>
+        </div>
+
+        <div class="bg-emeraldCard/80 rounded-xl px-3.5 py-2.5 border border-brass/15">
+          <p class="text-[11px] uppercase tracking-wider text-emerald-300/70">Average Rating</p>
+          <p id="stat-avg-rating" class="text-base sm:text-lg font-bold text-brassLight">— ★</p>
+        </div>
+
+        <div class="bg-emeraldCard/80 rounded-xl px-3.5 py-2.5 border border-brass/15">
+          <p class="text-[11px] uppercase tracking-wider text-emerald-300/70">Top Contender</p>
+          <p id="stat-top-rum" class="text-sm sm:text-base font-semibold text-white truncate">None rated yet</p>
+        </div>
+
+        <div class="bg-emeraldCard/80 rounded-xl px-3.5 py-2.5 border border-brass/15">
+          <p class="text-[11px] uppercase tracking-wider text-emerald-300/70">Full-Bottle Wishlist</p>
+          <p id="stat-buy-count" class="text-base sm:text-lg font-bold text-emerald-300">0 Bottles</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- VIEW 1: ADVENT CALENDAR GRID -->
+    <section id="view-calendar" class="space-y-5">
+      <!-- Filter & Search Bar -->
+      <div class="bg-emeraldCard rounded-2xl p-4 border border-brass/20 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-emerald-400/70 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            type="text"
+            id="search-input"
+            oninput="renderGrid()"
+            placeholder="Search by rum name, origin, flavor tag (e.g., Vanilla, Smoke), or texture..."
+            class="w-full bg-emeraldDeep border border-brass/25 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-emerald-400/50 focus:outline-none focus:border-brass transition"
+          />
+        </div>
+
+        <!-- Filter Pills & Sort -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-status" onchange="setStatusFilter(this.value)" class="bg-emeraldDeep border border-brass/25 rounded-xl px-3 py-2 text-xs font-medium text-emerald-100 focus:outline-none focus:border-brass">
+            <option value="all">All 24 Doors</option>
+            <option value="tasted">Tasted Only</option>
+            <option value="untasted">Untasted Doors</option>
+            <option value="wishlist">Wishlist ("Buy Full Bottle")</option>
+          </select>
+
+          <select id="filter-style" onchange="renderGrid()" class="bg-emeraldDeep border border-brass/25 rounded-xl px-3 py-2 text-xs font-medium text-emerald-100 focus:outline-none focus:border-brass">
+            <option value="all">All Styles</option>
+            <option value="Spanish / Solera">Spanish / Solera</option>
+            <option value="Molasses - Spanish Column">Spanish Column</option>
+            <option value="Molasses - English Pot">English Pot</option>
+            <option value="Cane Juice - Agricole">Cane Juice / Agricole</option>
+            <option value="Spiced / Flavored">Spiced / Flavored</option>
+            <option value="Navy / Demerara">Navy / Demerara</option>
+            <option value="Blend">Blend</option>
+          </select>
+
+          <select id="sort-by" onchange="renderGrid()" class="bg-emeraldDeep border border-brass/25 rounded-xl px-3 py-2 text-xs font-medium text-brassLight focus:outline-none focus:border-brass">
+            <option value="day-asc">Sort: Day 1 → 24</option>
+            <option value="rating-desc">Sort: Highest Rated</option>
+            <option value="abv-desc">Sort: Highest ABV %</option>
+            <option value="sweetness-desc">Sort: Sweetest First</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 24-Door Responsive Grid -->
+      <div id="calendar-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- Cards injected dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: ANALYTICS & LEADERBOARD -->
+    <section id="view-analytics" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Top Rated Leaderboard -->
+        <div class="lg:col-span-2 bg-emeraldCard rounded-2xl p-5 sm:p-6 border border-brass/25 gold-border-glow">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="font-serif text-xl font-bold text-brassLight">Top Rated Rums Leaderboard</h2>
+              <p class="text-xs text-emerald-300/70">Ranked by your star score & full-bottle buy verdict</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-mahogany text-brassLight text-xs font-semibold border border-brass/30">
+              Hall of Fame
+            </span>
+          </div>
+          <div id="leaderboard-list" class="space-y-3">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Palate Profile & Top Tags -->
+        <div class="space-y-6">
+          <div class="bg-emeraldCard rounded-2xl p-5 border border-brass/25">
+            <h3 class="font-serif text-lg font-bold text-brassLight mb-1">Your Signature Palate</h3>
+            <p class="text-xs text-emerald-300/70 mb-4">Most frequently logged flavor & texture notes</p>
+            <div id="top-tags-list" class="space-y-2.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div class="bg-emeraldCard rounded-2xl p-5 border border-brass/25">
+            <h3 class="font-serif text-lg font-bold text-brassLight mb-1">Rating by Rum Style</h3>
+            <p class="text-xs text-emerald-300/70 mb-4">Average star rating across distillation styles</p>
+            <div id="style-breakdown-list" class="space-y-3">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- TASTING EVALUATION MODAL -->
+  <div id="tasting-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/80 backdrop-blur-sm">
+    <div class="min-h-screen px-3 sm:px-6 py-6 flex items-center justify-center">
+      <div class="w-full max-w-4xl bg-gradient-to-b from-[#0d2d24] to-[#071a14] border-2 border-brass/40 rounded-3xl shadow-2xl overflow-hidden">
+
+        <!-- Modal Header -->
+        <div class="bg-gradient-to-r from-mahogany via-[#241614] to-emeraldDeep px-5 sm:px-7 py-4 border-b border-brass/30 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span id="modal-day-badge" class="w-11 h-11 rounded-2xl bg-brass text-emeraldDeep font-serif font-bold text-xl flex items-center justify-center shadow-md">
+              1
+            </span>
+            <div>
+              <span class="text-[11px] uppercase tracking-widest text-brass font-semibold">24 Days of Rum • Green Edition</span>
+              <h2 id="modal-header-title" class="font-serif text-lg sm:text-2xl font-bold text-white">Day 1 Tasting Sheet</h2>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="navigateModalDay(-1)" title="Previous Day" class="p-2 rounded-xl bg-emeraldCard hover:bg-emeraldHover border border-brass/25 text-brassLight transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button type="button" onclick="navigateModalDay(1)" title="Next Day" class="p-2 rounded-xl bg-emeraldCard hover:bg-emeraldHover border border-brass/25 text-brassLight transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-xl bg-mahoganyLight hover:bg-red-950 border border-brass/25 text-amber-100 transition ml-1">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Modal Form Body -->
+        <form id="tasting-form" onsubmit="saveModalEntry(event)" class="p-5 sm:p-7 space-y-6 max-h-[82vh] overflow-y-auto">
+          <input type="hidden" id="form-day-num" />
+
+          <!-- SECTION 1: BOTTLE METADATA & OFFICIAL CARD -->
+          <div class="bg-emeraldDeep/60 border border-brass/20 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-serif text-base font-bold text-brassLight flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-brass"></span>
+                1. Bottle Details & Official Card
+              </h3>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openQuickParseModal(modalDraft.day)" class="px-3 py-1.5 rounded-xl bg-brass/15 hover:bg-brass/25 border border-brass/40 text-xs font-semibold text-brassLight flex items-center gap-1.5 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                  <span>Paste / Parse Day Text</span>
+                </button>
+                <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-emerald-200 bg-emeraldCard px-3 py-1.5 rounded-xl border border-brass/25">
+                  <input type="checkbox" id="form-tasted" class="w-4 h-4 accent-amber-500 rounded" />
+                  <span>Mark Door as Tasted</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Official Tasting Card / Bottle Showcase -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 bg-emeraldCard/60 border border-brass/25 rounded-2xl p-4">
+              <!-- Bottle Image & Photo Controls -->
+              <div class="md:col-span-4 flex flex-col items-center justify-between bg-emeraldDeep/90 border border-brass/20 rounded-xl p-3">
+                <div class="w-full h-48 flex items-center justify-center overflow-hidden rounded-lg bg-gradient-to-b from-[#082019] to-[#04110d] relative p-2">
+                  <img id="modal-bottle-img" alt="Rum Bottle" class="max-h-full max-w-full object-contain hidden" />
+                  <!-- Dynamic Stylized SVG Rum Bottle Label Graphic -->
+                  <div id="modal-bottle-fallback" class="w-full h-full flex items-center justify-center"></div>
+                </div>
+
+                <!-- Image URL & Camera/Device Upload Controls -->
+                <div class="w-full mt-2.5 space-y-1.5">
+                  <input type="text" id="form-image-url" oninput="updateModalImagePreview(this.value)" placeholder="Paste bottle image URL..." class="w-full bg-emeraldCard border border-brass/25 rounded-lg px-2.5 py-1.5 text-[11px] text-white placeholder-emerald-500/60 focus:outline-none focus:border-brass" />
+                  <div class="flex items-center gap-1.5">
+                    <label class="flex-1 cursor-pointer text-center py-1.5 px-2 rounded-lg bg-emeraldCard hover:bg-emeraldHover border border-brass/25 text-[11px] font-medium text-brassLight transition">
+                      📷 Upload / Snap Photo
+                      <input type="file" accept="image/*" class="hidden" onchange="handleBottlePhotoUpload(event)" />
+                    </label>
+                    <button type="button" id="clear-img-btn" onclick="clearModalImage()" class="hidden px-2 py-1.5 rounded-lg bg-mahogany hover:bg-mahoganyLight border border-brass/25 text-[11px] text-amber-200 transition" title="Remove Image">✕</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Official Distillery Story & Spoiler Shield -->
+              <div class="md:col-span-8 flex flex-col justify-between space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-brass/15">
+                  <div>
+                    <span class="text-[10px] uppercase tracking-widest text-brass font-bold">Official Calendar Write-Up</span>
+                    <p class="text-[11px] text-emerald-300/75">Keep hidden for blind tasting, then reveal to compare notes</p>
+                  </div>
+                  <button type="button" id="spoiler-toggle-btn" onclick="toggleOfficialSpoiler()" class="px-3 py-1.5 rounded-xl bg-mahogany hover:bg-mahoganyLight border border-brass/40 text-xs font-semibold text-brassLight flex items-center gap-1.5 transition">
+                    <span id="spoiler-toggle-icon">👁️</span>
+                    <span id="spoiler-toggle-text">Reveal Official Notes</span>
+                  </button>
+                </div>
+
+                <!-- Spoiler-Protected Official Content -->
+                <div class="relative flex-1 min-h-[135px]">
+                  <!-- Blind Shield Overlay -->
+                  <div id="official-spoiler-shield" onclick="toggleOfficialSpoiler()" class="cursor-pointer absolute inset-0 z-10 rounded-xl bg-gradient-to-br from-emeraldDeep/95 via-[#0a241d]/95 to-mahogany/90 border border-brass/30 flex flex-col items-center justify-center p-4 text-center backdrop-blur-md transition hover:border-brass/60">
+                    <span class="text-xl mb-1">🥃</span>
+                    <p class="font-serif text-sm font-bold text-brassLight">Blind Tasting Shield Active</p>
+                    <p class="text-xs text-emerald-200/80 max-w-sm mt-1">Log your own aroma, flavor & texture tags first—then click here to unveil the official distillery write-up and producer notes.</p>
+                  </div>
+
+                  <!-- Actual Official Write-up Fields -->
+                  <div id="official-notes-content" class="space-y-2.5">
+                    <div>
+                      <label class="block text-[11px] font-medium text-emerald-300/80 mb-1">Official Distillery Story & Write-Up</label>
+                      <textarea id="form-official-story" rows="2" placeholder="Paste or edit the official distillery background from 24daysofrum.com..." class="w-full bg-emeraldDeep/90 border border-brass/25 rounded-xl p-2.5 text-xs text-emerald-100 placeholder-emerald-500/50 focus:outline-none focus:border-brass"></textarea>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-medium text-emerald-300/80 mb-1">Official Producer Tasting Notes (Nose / Palate / Finish)</label>
+                      <textarea id="form-official-tasting" rows="2" placeholder="Official tasting notes listed on the calendar page..." class="w-full bg-emeraldDeep/90 border border-brass/25 rounded-xl p-2.5 text-xs text-amber-100 placeholder-emerald-500/50 focus:outline-none focus:border-brass"></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div class="sm:col-span-2 lg:col-span-1">
+                <label class="block text-xs font-medium text-emerald-300/80 mb-1">Rum Name / Expression</label>
+                <input type="text" id="form-name" placeholder="e.g., El Dorado 12 Year..." class="w-full bg-emeraldCard border border-brass/30 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-emerald-500/50 focus:outline-none focus:border-brass" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-emerald-300/80 mb-1">Origin / Country</label>
+                <input type="text" id="form-origin" placeholder="e.g., Guyana, Jamaica, Barbados..." class="w-full bg-emeraldCard border border-brass/30 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-emerald-500/50 focus:outline-none focus:border-brass" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-emerald-300/80 mb-1">ABV %</label>
+                <input type="number" step="0.1" min="0" max="100" id="form-abv" placeholder="e.g., 43.0" class="w-full bg-emeraldCard border border-brass/30 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-emerald-500/50 focus:outline-none focus:border-brass" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-emerald-300/80 mb-1">Style / Base Category</label>
+                <select id="form-style" class="w-full bg-emeraldCard border border-brass/30 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brass">
+                  <option value="">Select Style...</option>
+                  <option value="Spanish / Solera">Spanish / Solera</option>
+                  <option value="Molasses - Spanish Column">Molasses - Spanish Column</option>
+                  <option value="Molasses - English Pot">Molasses - English Pot</option>
+                  <option value="Cane Juice - Agricole">Cane Juice - Agricole</option>
+                  <option value="Spiced / Flavored">Spiced / Flavored</option>
+                  <option value="Navy / Demerara">Navy / Demerara</option>
+                  <option value="Blend">Blend (Pot & Column / Multi-Island)</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-emerald-300/80 mb-1">Age / Cask & Maturation Info</label>
+                <input type="text" id="form-age" placeholder="e.g., 8 Years Ex-Bourbon + Oloroso Sherry Finish, Solera..." class="w-full bg-emeraldCard border border-brass/30 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-emerald-500/50 focus:outline-none focus:border-brass" />
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 2: RATING, BUY VERDICT & SWEETNESS -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Star Rating & Full Bottle Verdict -->
+            <div class="bg-emeraldDeep/60 border border-brass/20 rounded-2xl p-4 sm:p-5 space-y-4">
+              <h3 class="font-serif text-base font-bold text-brassLight flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-brass"></span>
+                2. Overall Rating & Verdict
+              </h3>
+
+              <!-- Half-Star Interactive Selector -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-medium text-emerald-300/80">Your Score (Click left/right half of star)</span>
+                  <span id="rating-display-text" class="text-sm font-bold text-brassLight">0.0 / 5.0 ★</span>
+                </div>
+                <div id="star-selector" class="flex items-center gap-1.5 select-none">
+                  <!-- 5 Interactive Stars generated via JS -->
+                </div>
+              </div>
+
+              <!-- Full-Bottle Buy Verdict -->
+              <div>
+                <span class="block text-xs font-medium text-emerald-300/80 mb-2">Would You Buy a Full Bottle?</span>
+                <div class="grid grid-cols-3 gap-2" id="verdict-buttons">
+                  <button type="button" onclick="setBuyVerdict('Yes')" data-verdict="Yes" class="verdict-btn py-2 px-3 rounded-xl border border-brass/25 bg-emeraldCard text-xs font-semibold text-emerald-200 hover:border-brass transition">
+                    🥃 Yes, Buy!
+                  </button>
+                  <button type="button" onclick="setBuyVerdict('Maybe')" data-verdict="Maybe" class="verdict-btn py-2 px-3 rounded-xl border border-brass/25 bg-emeraldCard text-xs font-semibold text-emerald-200 hover:border-brass transition">
+                    🤔 Maybe
+                  </button>
+                  <button type="button" onclick="setBuyVerdict('Pass')" data-verdict="Pass" class="verdict-btn py-2 px-3 rounded-xl border border-brass/25 bg-emeraldCard text-xs font-semibold text-emerald-200 hover:border-brass transition">
+                    ✕ Pass
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sweetness & Serving Style -->
+            <div class="bg-emeraldDeep/60 border border-brass/20 rounded-2xl p-4 sm:p-5 space-y-4">
+              <h3 class="font-serif text-base font-bold text-brassLight flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-brass"></span>
+                3. Sweetness & Serving Method
+              </h3>
+
+              <!-- Sweetness Slider -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="form-sweetness" class="text-xs font-medium text-emerald-300/80">Perceived Sweetness / Dosage</label>
+                  <span id="sweetness-label" class="text-xs font-bold text-brassLight">3/5 — Balanced</span>
+                </div>
+                <input type="range" id="form-sweetness" min="1" max="5" step="1" value="3" oninput="updateSweetnessUI()" class="w-full accent-amber-400 cursor-pointer" />
+                <div class="flex justify-between text-[10px] text-emerald-400/70 mt-1">
+                  <span>1: Bone Dry</span>
+                  <span>3: Balanced</span>
+                  <span>5: Liqueur-Sweet</span>
+                </div>
+              </div>
+
+              <!-- Serving Style Pills -->
+              <div>
+                <span class="block text-xs font-medium text-emerald-300/80 mb-2">How Did You Taste It?</span>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="serving-buttons">
+                  <button type="button" onclick="setServingStyle('Neat')" data-serving="Neat" class="serving-btn py-2 px-2 rounded-xl border border-brass/25 bg-emeraldCard text-xs font-semibold text-emerald-200 transition">
+                    Neat
+                  </button>
+                  <button type="button" onclick="setServingStyle('+ Water')" data-serving="+ Water" class="serving-btn py-2 px-2 rounded-xl border border-brass/25 bg-emeraldCard text-xs font-semibold text-emerald-200 transition">
+                    + Water Drop
+                  </button>
+                  <button type="button" onclick="setServingStyle('On Ice')" data-serving="On Ice" class="serving-btn py-2 px-2 rounded-xl border border-brass/25 bg-emeraldCard text-xs font-semibold text-emerald-200 transition">
+                    On Ice
+                  </button>
+                  <button type="button" onclick="setServingStyle('Cocktail')" data-serving="Cocktail" class="serving-btn py-2 px-2 rounded-xl border border-brass/25 bg-emeraldCard text-xs font-semibold text-emerald-200 transition">
+                    Cocktail
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 4: SENSORY TAGS (NOSE, PALATE, TEXTURE) -->
+          <div class="bg-emeraldDeep/60 border border-brass/20 rounded-2xl p-4 sm:p-5 space-y-5">
+            <h3 class="font-serif text-base font-bold text-brassLight flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-brass"></span>
+              4. Aroma, Flavor & Texture Lexicon
+            </h3>
+
+            <!-- Nose / Aroma -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Nose / Aroma Notes</span>
+                <div class="flex items-center gap-1.5">
+                  <input type="text" id="custom-nose-input" onkeydown="handleCustomTagKey(event, 'nose')" placeholder="+ Custom aroma..." class="bg-emeraldCard border border-brass/25 rounded-lg px-2.5 py-1 text-xs text-white placeholder-emerald-500/60 focus:outline-none focus:border-brass w-36 sm:w-44" />
+                  <button type="button" onclick="addCustomTag('nose')" class="px-2.5 py-1 rounded-lg bg-brass/20 hover:bg-brass/30 text-brassLight text-xs font-semibold border border-brass/30">Add</button>
+                </div>
+              </div>
+              <div id="nose-chips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Palate / Flavor -->
+            <div class="pt-3 border-t border-brass/15">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-brassLight">Palate / Flavor Notes</span>
+                <div class="flex items-center gap-1.5">
+                  <input type="text" id="custom-palate-input" onkeydown="handleCustomTagKey(event, 'palate')" placeholder="+ Custom flavor..." class="bg-emeraldCard border border-brass/25 rounded-lg px-2.5 py-1 text-xs text-white placeholder-emerald-500/60 focus:outline-none focus:border-brass w-36 sm:w-44" />
+                  <button type="button" onclick="addCustomTag('palate')" class="px-2.5 py-1 rounded-lg bg-brass/20 hover:bg-brass/30 text-brassLight text-xs font-semibold border border-brass/30">Add</button>
+                </div>
+              </div>
+              <div id="palate-chips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Texture / Mouthfeel -->
+            <div class="pt-3 border-t border-brass/15">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-amber-200">Texture & Mouthfeel</span>
+                <div class="flex items-center gap-1.5">
+                  <input type="text" id="custom-texture-input" onkeydown="handleCustomTagKey(event, 'texture')" placeholder="+ Custom texture..." class="bg-emeraldCard border border-brass/25 rounded-lg px-2.5 py-1 text-xs text-white placeholder-emerald-500/60 focus:outline-none focus:border-brass w-36 sm:w-44" />
+                  <button type="button" onclick="addCustomTag('texture')" class="px-2.5 py-1 rounded-lg bg-brass/20 hover:bg-brass/30 text-brassLight text-xs font-semibold border border-brass/30">Add</button>
+                </div>
+              </div>
+              <div id="texture-chips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- SECTION 5: FINISH & FREEFORM NOTES -->
+          <div class="bg-emeraldDeep/60 border border-brass/20 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 class="font-serif text-base font-bold text-brassLight flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-brass"></span>
+                5. Finish & Personal Tasting Notes
+              </h3>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs text-emerald-300/80 mr-1">Finish Length:</span>
+                <button type="button" onclick="setFinishLength('Short')" data-finish="Short" class="finish-btn px-2.5 py-1 rounded-lg border border-brass/25 bg-emeraldCard text-xs font-medium text-emerald-200">Short</button>
+                <button type="button" onclick="setFinishLength('Medium')" data-finish="Medium" class="finish-btn px-2.5 py-1 rounded-lg border border-brass/25 bg-emeraldCard text-xs font-medium text-emerald-200">Medium</button>
+                <button type="button" onclick="setFinishLength('Long')" data-finish="Long" class="finish-btn px-2.5 py-1 rounded-lg border border-brass/25 bg-emeraldCard text-xs font-medium text-emerald-200">Long</button>
+                <button type="button" onclick="setFinishLength('Endless')" data-finish="Endless" class="finish-btn px-2.5 py-1 rounded-lg border border-brass/25 bg-emeraldCard text-xs font-medium text-emerald-200">Endless</button>
+              </div>
+            </div>
+
+            <textarea
+              id="form-notes"
+              rows="3"
+              placeholder="Write your impressions, cocktail pairing ideas, or how the flavor evolved as it opened up in the glass..."
+              class="w-full bg-emeraldCard border border-brass/30 rounded-xl p-3.5 text-sm text-white placeholder-emerald-500/50 focus:outline-none focus:border-brass"
+            ></textarea>
+          </div>
+
+          <!-- Modal Footer Actions -->
+          <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-brass/20">
+            <button type="button" onclick="resetCurrentDay()" class="px-4 py-2.5 rounded-xl bg-mahogany hover:bg-mahoganyLight border border-brass/25 text-xs font-semibold text-amber-200 transition">
+              Reset Day Entry
+            </button>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="closeModal()" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-emeraldCard hover:bg-emeraldHover border border-brass/25 text-xs font-semibold text-emerald-200 transition">
+                Cancel
+              </button>
+              <button type="submit" class="flex-1 sm:flex-initial px-6 py-2.5 rounded-xl bg-gradient-to-r from-brass to-brassLight text-emeraldDeep font-bold text-sm shadow-lg hover:brightness-105 transition">
+                Save Tasting Entry
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK-PARSE DAY MODAL -->
+  <div id="quick-parse-modal" class="fixed inset-0 z-[60] hidden overflow-y-auto bg-black/85 backdrop-blur-sm">
+    <div class="min-h-screen px-4 py-8 flex items-center justify-center">
+      <div class="w-full max-w-2xl bg-gradient-to-b from-[#0c2920] to-[#071914] border-2 border-brass/50 rounded-3xl shadow-2xl overflow-hidden">
+        <div class="bg-gradient-to-r from-mahogany via-[#251614] to-emeraldDeep px-6 py-4 border-b border-brass/30 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] uppercase tracking-widest text-brass font-bold">Smart Calendar Importer</span>
+            <h3 class="font-serif text-lg sm:text-xl font-bold text-white">Quick-Parse Day from 24DaysOfRum.com</h3>
+          </div>
+          <button type="button" onclick="closeQuickParseModal()" class="p-2 rounded-xl bg-mahoganyLight hover:bg-red-950 border border-brass/25 text-amber-100 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="p-6 space-y-4">
+          <p class="text-xs text-emerald-200/85 leading-relaxed">
+            Open <a href="https://24daysofrum.com/pages/green-edition" target="_blank" rel="noopener noreferrer" class="text-brassLight underline font-semibold">24daysofrum.com/pages/green-edition</a>, click a day's door, and copy-paste the text block (or raw HTML) below. We'll automatically extract the <strong>Name, Origin, ABV %, Distillery Write-up, Official Tasting Notes, and Image URL</strong>.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-emerald-300/80 mb-1">Target Advent Day</label>
+              <select id="parse-target-day" class="w-full bg-emeraldCard border border-brass/30 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brass">
+                <!-- Populated via JS 1..24 -->
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-emerald-300/80 mb-1">Optional Bottle Image URL</label>
+              <input type="text" id="parse-image-url" placeholder="Right-click bottle image → Copy Image Address..." class="w-full bg-emeraldCard border border-brass/30 rounded-xl px-3 py-2 text-xs text-white placeholder-emerald-500/60 focus:outline-none focus:border-brass" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-emerald-300/80 mb-1">Paste Copied Day Text or HTML Snippet</label>
+            <textarea id="parse-raw-input" rows="7" placeholder="Paste the copied text or HTML block for the day from 24daysofrum.com (Name, Origin, ABV %, Distillery Write-up, and Tasting Notes)..." class="w-full bg-emeraldDeep border border-brass/30 rounded-xl p-3 text-xs text-white placeholder-emerald-500/45 focus:outline-none focus:border-brass font-mono"></textarea>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-2 border-t border-brass/20">
+            <button type="button" onclick="closeQuickParseModal()" class="px-4 py-2 rounded-xl bg-emeraldCard hover:bg-emeraldHover border border-brass/25 text-xs font-semibold text-emerald-200 transition">
+              Cancel
+            </button>
+            <button type="button" onclick="executeQuickParse()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-brass to-brassLight text-emeraldDeep font-bold text-xs sm:text-sm shadow-lg hover:brightness-105 transition">
+              ⚡ Extract & Populate Day
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BULK IMPORT ALL 24 DAYS MODAL -->
+  <div id="bulk-parse-modal" class="fixed inset-0 z-[60] hidden overflow-y-auto bg-black/85 backdrop-blur-sm">
+    <div class="min-h-screen px-4 py-8 flex items-center justify-center">
+      <div class="w-full max-w-3xl bg-gradient-to-b from-[#0c2920] to-[#071914] border-2 border-brass/50 rounded-3xl shadow-2xl overflow-hidden">
+        <div class="bg-gradient-to-r from-mahogany via-[#251614] to-emeraldDeep px-6 py-4 border-b border-brass/30 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] uppercase tracking-widest text-brass font-bold">One-Click Full Calendar Sync</span>
+            <h3 class="font-serif text-lg sm:text-xl font-bold text-white">Bulk Import All 24 Days at Once</h3>
+          </div>
+          <button type="button" onclick="closeBulkParseModal()" class="p-2 rounded-xl bg-mahoganyLight hover:bg-red-950 border border-brass/25 text-amber-100 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="p-6 space-y-4">
+          <div class="bg-emeraldDeep/90 border border-brass/25 rounded-2xl p-4 space-y-2 text-xs text-emerald-200/90">
+            <p class="font-semibold text-brassLight">Why Doors 1–22 start as Mystery Doors & how to auto-fill all 24 in 10 seconds:</p>
+            <p class="leading-relaxed">
+              The official calendar page (<a href="https://24daysofrum.com/pages/green-edition" target="_blank" rel="noopener noreferrer" class="text-brassLight underline font-semibold">24daysofrum.com/pages/green-edition</a>) hides Doors 1–22 behind interactive click-to-reveal scripts so visitors don't get spoilers.
+            </p>
+            <ol class="list-decimal list-inside space-y-1 text-emerald-100/90 pt-1">
+              <li>Open <a href="https://24daysofrum.com/pages/green-edition" target="_blank" rel="noopener noreferrer" class="text-brassLight underline">24daysofrum.com/pages/green-edition</a> in a browser tab (reveal any doors you wish to unlock).</li>
+              <li>Press <kbd class="px-1.5 py-0.5 rounded bg-emeraldCard border border-brass/30 text-brassLight font-mono">Ctrl+A</kbd> (or <kbd class="px-1.5 py-0.5 rounded bg-emeraldCard border border-brass/30 text-brassLight font-mono">Cmd+A</kbd>) then <kbd class="px-1.5 py-0.5 rounded bg-emeraldCard border border-brass/30 text-brassLight font-mono">Ctrl+C</kbd> to copy the entire page (or copy the page's outerHTML from DevTools to include bottle image URLs!).</li>
+              <li>Paste everything into the box below and click <strong>Auto-Populate All Detected Days</strong>. Your existing ratings & tasting notes are preserved!</li>
+            </ol>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-medium text-emerald-300/80">Paste Full Page Text or HTML Here</label>
+              <label class="inline-flex items-center gap-1.5 text-xs text-emerald-200 cursor-pointer">
+                <input type="checkbox" id="bulk-overwrite-existing" class="accent-amber-500 rounded" />
+                <span>Overwrite existing bottle names/stories</span>
+              </label>
+            </div>
+            <textarea id="bulk-raw-input" rows="8" placeholder="Paste the full copied text or HTML from 24daysofrum.com/pages/green-edition here..." class="w-full bg-emeraldDeep border border-brass/30 rounded-xl p-3 text-xs text-white placeholder-emerald-500/45 focus:outline-none focus:border-brass font-mono"></textarea>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-2 border-t border-brass/20">
+            <button type="button" onclick="closeBulkParseModal()" class="px-4 py-2 rounded-xl bg-emeraldCard hover:bg-emeraldHover border border-brass/25 text-xs font-semibold text-emerald-200 transition">
+              Cancel
+            </button>
+            <button type="button" onclick="executeBulkParse()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-brass to-brassLight text-emeraldDeep font-bold text-xs sm:text-sm shadow-lg hover:brightness-105 transition">
+              ⚡ Auto-Populate All Detected Days
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-[70] hidden transform transition-all duration-300">
+    <div id="toast-content" class="px-4 py-3 rounded-2xl bg-emeraldCard border border-brass/50 text-sm font-medium text-white shadow-2xl flex items-center gap-2.5">
+      <span id="toast-icon">✓</span>
+      <span id="toast-message">Saved!</span>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. LEXICON & DEFAULT DATA CONFIGURATION
+    // ==========================================
+    const STORAGE_KEY = 'rum_advent_green_edition_v4';
+    const LEGACY_STORAGE_KEYS = [
+      'rum_advent_green_edition_v3',
+      'rum_advent_green_edition_v2',
+      'rum_advent_green_edition_v1'
+    ];
+
+    const LEXICON = {
+      nose: [
+        'Vanilla', 'Caramel', 'Molasses', 'Brown Sugar', 'Toffee',
+        'Oak', 'Smoke', 'Tobacco', 'Leather', 'Cinnamon',
+        'Nutmeg', 'Clove', 'Ginger', 'Banana', 'Pineapple',
+        'Mango', 'Coconut', 'Citrus Peel', 'Raisin', 'Coffee',
+        'Dark Chocolate', 'Hogo / Funk', 'Grassy / Cane', 'Floral'
+      ],
+      palate: [
+        'Rich Molasses', 'Burnt Sugar', 'Honey', 'Maple', 'Toasted Oak',
+        'Charred Barrel', 'Baking Spices', 'Black Pepper', 'Tropical Fruit', 'Ripe Banana',
+        'Roasted Pineapple', 'Dried Fig', 'Orange Marmalade', 'Espresso', 'Cacao',
+        'Almond / Nutty', 'Butterscotch', 'Licorice', 'Salted Caramel', 'Vegetal / Cane'
+      ],
+      texture: [
+        'Velvety', 'Oily / Viscous', 'Silky', 'Syrupy', 'Creamy',
+        'Light & Crisp', 'Dry', 'Tannic / Grippy', 'Warming', 'Fiery / Hot',
+        'Astringent', 'Smooth', 'Full-Bodied', 'Thin / Watery'
+      ]
+    };
+
+    const SWEETNESS_LABELS = {
+      1: '1/5 — Bone Dry (0–5 g/L)',
+      2: '2/5 — Off-Dry / Crisp',
+      3: '3/5 — Balanced / Natural',
+      4: '4/5 — Rich & Sweet',
+      5: '5/5 — Liqueur-Like / Dessert'
+    };
+
+    function createInitialData() {
+      const days = [];
+      for (let i = 1; i <= 24; i++) {
+        const entry = {
+          day: i,
+          tasted: false,
+          name: `Door #${i} — Mystery Rum`,
+          origin: 'Click "Bulk Import All 24" or enter origin',
+          abv: '',
+          style: '',
+          age: '',
+          imageUrl: '',
+          officialStory: `Door #${i} on 24daysofrum.com/pages/green-edition is locked behind click-to-reveal on the official site. Use "Bulk Import All 24" or "Paste / Parse Day Text" above to auto-fill its official distillery write-up, origin, ABV, and bottle photo.`,
+          officialTasting: '',
+          spoilerRevealed: false,
+          rating: 0,
+          buyVerdict: '',
+          sweetness: 3,
+          serving: 'Neat',
+          nose: [],
+          palate: [],
+          texture: [],
+          finish: 'Medium',
+          notes: ''
+        };
+
+        if (i === 1) {
+          entry.name = 'Patridom XO Cask';
+          entry.origin = 'Dominican Republic';
+          entry.abv = 40;
+          entry.style = 'Spanish / Solera';
+          entry.age = 'Tropically Aged in Ex-Bourbon American & French Oak Casks';
+          entry.imageUrl = 'https://24daysofrum.com/cdn/shop/files/RP40_Patridom_XO_Cask_1.png?v=1789710912&width=750';
+          entry.officialStory = 'Crafted in the Dominican Republic from fresh sugar cane juice and molasses by Alcoholes Finos Dominicanos, Patridom XO Cask is aged in a warm tropical climate in a combination of ex-bourbon American oak and French oak casks to achieve remarkable depth and roundness.';
+          entry.officialTasting = 'Nose: Inviting aromas of sweet vanilla, creamy caramel, toasted coconut, and ripe dried fruits. Palate: Smooth, rich, and velvety with layers of fudge, toffee, coconut, toasted oak, and subtle baking spice. Finish: Long, warm, and pleasantly sweet with lingering vanilla and gentle wood spice.';
+        } else if (i === 23) {
+          entry.name = 'J. Gow Spiced Rum';
+          entry.origin = 'Scotland / Orkney';
+          entry.abv = 40;
+          entry.style = 'Spiced / Flavored';
+          entry.age = 'Island Pot-Distilled & Infused with Orkney Botanicals';
+          entry.officialStory = 'Distilled on the tiny uninhabited tidal island of Lamb Holm in Orkney, Scotland, J. Gow Spiced Rum is crafted from scratch using fermented molasses in copper pot stills and infused with locally foraged Orkney botanicals, including meadowsweet, sea buckthorn, and warm spices.';
+          entry.officialTasting = 'Nose: Sweet vanilla pod, warm cinnamon bark, and bright coastal citrus. Palate: Rich caramel and honeyed meadowsweet balanced by zesty sea buckthorn, ginger, and clove. Finish: Smooth, warming spice with a subtle maritime salinity.';
+        } else if (i === 24) {
+          entry.name = "Pusser's Rum Gunpowder Proof";
+          entry.origin = 'Guyana';
+          entry.abv = 54.5;
+          entry.style = 'Navy / Demerara';
+          entry.age = 'Traditional Wooden Coffey & Pot Still Demerara Blend';
+          entry.officialStory = "Produced in strict accordance with the British Royal Navy's original Admiralty blending specifications, Pusser's Gunpowder Proof is bottled at traditional gunpowder proof (54.5% ABV) — the strength at which gunpowder soaked in rum would still ignite.";
+          entry.officialTasting = 'Nose: Deep Demerara molasses, treacle, burnt brown sugar, and dried dark fruits. Palate: Full-bodied and commanding with dark chocolate, espresso, leather, baking spices, and charred oak. Finish: Long, warm, and intensely rich with lingering toffee and spice.';
+        }
+        days.push(entry);
+      }
+      return days;
+    }
+
+    function isPlaceholderName(name, dayNum) {
+      if (!name) return true;
+      const trimmed = name.trim();
+      return trimmed === '' || trimmed === `Door #${dayNum} — Mystery Rum` || trimmed === `Mystery Door #${dayNum}`;
+    }
+
+    function isPlaceholderOrigin(origin) {
+      if (!origin) return true;
+      const trimmed = origin.trim();
+      return trimmed === '' || trimmed.startsWith('Click "Bulk Import');
+    }
+
+    function isPlaceholderStory(story, dayNum) {
+      if (!story) return true;
+      return story.trim().startsWith(`Door #${dayNum} on 24daysofrum.com`);
+    }
+
+    // Generates a rich, custom SVG Rum Bottle with bespoke label for each day
+    function buildBottleSVG(entry, size = 'card') {
+      const dayNum = entry.day || 1;
+      const rawName = isPlaceholderName(entry.name, dayNum) ? `DAY ${dayNum} MYSTERY` : entry.name;
+      const shortName = rawName.length > 16 ? rawName.slice(0, 15) + '…' : rawName;
+      const rawOrigin = isPlaceholderOrigin(entry.origin) ? 'GREEN EDITION' : entry.origin;
+      const shortOrigin = rawOrigin.length > 18 ? rawOrigin.slice(0, 17) + '…' : rawOrigin;
+      const abvText = entry.abv ? `${entry.abv}% ABV` : '20 ML SAMPLE';
+
+      const liquidPalette = [
+        ['#92400e', '#451a03'],
+        ['#b45309', '#78350f'],
+        ['#7c2d12', '#431407'],
+        ['#a16207', '#713f12'],
+        ['#9a3412', '#5c1d0c']
+      ];
+      const [liqTop, liqBot] = liquidPalette[dayNum % liquidPalette.length];
+      const gradId = `bottle-liq-${size}-${dayNum}`;
+
+      if (size === 'card') {
+        return `
+          <svg class="w-11 h-14 shrink-0" viewBox="0 0 64 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${liqTop}"/>
+                <stop offset="100%" stop-color="${liqBot}"/>
+              </linearGradient>
+            </defs>
+            <rect x="25" y="3" width="14" height="9" rx="2" fill="#d4a359"/>
+            <path d="M27 12h10v13c0 4.5 10 8.5 10 17v44a6 6 0 01-6 6H23a6 6 0 01-6-6V42c0-8.5 10-12.5 10-17V12z" fill="url(#${gradId})" stroke="#d4a359" stroke-width="2"/>
+            <rect x="20" y="45" width="24" height="31" rx="3" fill="#071c16" stroke="#d4a359" stroke-width="1.5"/>
+            <text x="32" y="57" text-anchor="middle" fill="#e8c182" font-family="Georgia, serif" font-weight="bold" font-size="10">#${dayNum}</text>
+            <line x1="24" y1="62" x2="40" y2="62" stroke="#d4a359" stroke-width="1" stroke-opacity="0.6"/>
+            <text x="32" y="70" text-anchor="middle" fill="#a7f3d0" font-family="sans-serif" font-weight="bold" font-size="6.5">${entry.abv ? entry.abv + '%' : 'RUM'}</text>
+          </svg>
+        `;
+      }
+
+      return `
+        <svg class="w-36 h-44" viewBox="0 0 140 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${liqTop}"/>
+              <stop offset="100%" stop-color="${liqBot}"/>
+            </linearGradient>
+          </defs>
+          <!-- Cork & Capsule -->
+          <rect x="56" y="6" width="28" height="14" rx="3" fill="#d4a359"/>
+          <rect x="58" y="20" width="24" height="5" fill="#78350f"/>
+          <!-- Glass Bottle Silhouette -->
+          <path d="M58 25h24v22c0 8 22 15 22 30v82a11 11 0 01-11 11H47a11 11 0 01-11-11V77c0-15 22-22 22-30V25z" fill="url(#${gradId})" stroke="#d4a359" stroke-width="2.5"/>
+          <!-- Glass Highlight -->
+          <path d="M44 82v72" stroke="#ffffff" stroke-opacity="0.18" stroke-width="3" stroke-linecap="round"/>
+          <!-- Apothecary Label -->
+          <rect x="42" y="82" width="56" height="66" rx="5" fill="#071d17" stroke="#d4a359" stroke-width="2"/>
+          <rect x="45" y="85" width="50" height="60" rx="3" stroke="#d4a359" stroke-opacity="0.35" stroke-width="1"/>
+          <text x="70" y="97" text-anchor="middle" fill="#d4a359" font-family="sans-serif" font-weight="bold" font-size="7" letter-spacing="1">DOOR #${dayNum}</text>
+          <text x="70" y="112" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-weight="bold" font-size="8.5">${escapeHTML(shortName)}</text>
+          <line x1="50" y1="118" x2="90" y2="118" stroke="#d4a359" stroke-width="1" stroke-opacity="0.6"/>
+          <text x="70" y="128" text-anchor="middle" fill="#a7f3d0" font-family="sans-serif" font-size="6.5">${escapeHTML(shortOrigin)}</text>
+          <text x="70" y="139" text-anchor="middle" fill="#e8c182" font-family="sans-serif" font-weight="bold" font-size="7">${escapeHTML(abvText)}</text>
+        </svg>
+      `;
+    }
+
+    // Application State
+    let rumDays = [];
+    let currentFilterStatus = 'all';
+    let modalDraft = null;
+
+    // ==========================================
+    // 2. INITIALIZATION & PERSISTENCE
+    //    The server (/api/journal) is the source of truth so every device
+    //    sees the same journal. localStorage stays as an offline cache and as
+    //    the source for a one-time upload of notes saved before the server.
+    // ==========================================
+    const API_URL = 'api/journal';
+    let lastSynced = {};      // day number -> JSON string of what the server has
+    let syncTimer = null;
+    let syncInFlight = false;
+    let serverReachable = false;
+
+    function mergeWithDefaults(savedDays) {
+      const defaults = createInitialData();
+      const byDay = {};
+      (savedDays || []).forEach(item => {
+        if (item && Number(item.day) >= 1 && Number(item.day) <= 24) byDay[Number(item.day)] = item;
+      });
+      return defaults.map(def => {
+        const item = byDay[def.day];
+        if (!item) return def;
+        const merged = { ...def, ...item, day: def.day };
+        const dayNum = def.day;
+        // Backfill any blank or placeholder bottle metadata from pre-populated defaults
+        if (isPlaceholderName(item.name, dayNum)) merged.name = def.name;
+        if (isPlaceholderOrigin(item.origin)) merged.origin = def.origin;
+        if ((item.abv === '' || item.abv === null || item.abv === undefined) && def.abv !== '') {
+          merged.abv = def.abv;
+        }
+        if ((!item.style || !item.style.trim()) && def.style) merged.style = def.style;
+        if ((!item.age || !item.age.trim()) && def.age) merged.age = def.age;
+        if ((!item.imageUrl || !item.imageUrl.trim()) && def.imageUrl) merged.imageUrl = def.imageUrl;
+        if (isPlaceholderStory(item.officialStory, dayNum)) merged.officialStory = def.officialStory;
+        if ((!item.officialTasting || !item.officialTasting.trim()) && def.officialTasting) {
+          merged.officialTasting = def.officialTasting;
+        }
+        return merged;
+      });
+    }
+
+    function readLocalDays() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const legacyKey of LEGACY_STORAGE_KEYS) {
+            raw = localStorage.getItem(legacyKey);
+            if (raw) break;
+          }
+        }
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+      } catch (err) {
+        console.error('Failed to read localStorage:', err);
+        return null;
+      }
+    }
+
+    function writeLocalCache() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(rumDays));
+      } catch (err) {
+        console.error('Failed to save to localStorage:', err);
+      }
+    }
+
+    function hasUserData(days) {
+      const defaults = createInitialData();
+      return (days || []).some(d => {
+        const def = defaults[Number(d.day) - 1];
+        return def && JSON.stringify({ ...def, ...d }) !== JSON.stringify(def);
+      });
+    }
+
+    function renderAll() {
+      populateParseDayDropdown();
+      updateDashboardStats();
+      renderGrid();
+      renderAnalytics();
+    }
+
+    async function fetchServerDays() {
+      const res = await fetch(API_URL, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`GET ${API_URL} returned ${res.status}`);
+      const body = await res.json();
+      return body.days || [];
+    }
+
+    function markSynced(days) {
+      days.forEach(d => { lastSynced[d.day] = JSON.stringify(d); });
+    }
+
+    async function initApp() {
+      const localDays = readLocalDays();
+      rumDays = mergeWithDefaults(localDays);
+      markSynced(rumDays); // only edits made from here on count as unsynced
+      renderAll();
+
+      try {
+        const serverDays = await fetchServerDays();
+        serverReachable = true;
+        if (serverDays.length === 0 && localDays && hasUserData(localDays)) {
+          // First visit after the move to the server: upload what this browser has.
+          lastSynced = {};
+          await syncNow();
+          showToast('Uploaded the notes saved in this browser to your journal server.', 'success');
+        } else {
+          rumDays = mergeWithDefaults(serverDays);
+          lastSynced = {};
+          markSynced(rumDays);
+          writeLocalCache();
+          renderAll();
+        }
+      } catch (err) {
+        console.error('Journal server unreachable, using this browser\'s copy:', err);
+        serverReachable = false;
+        showToast('Offline: showing notes saved in this browser. Changes sync when the server is back.', 'error');
+      }
+    }
+
+    function dirtyDays() {
+      return rumDays.filter(d => lastSynced[d.day] !== JSON.stringify(d));
+    }
+
+    async function syncNow() {
+      if (syncInFlight) { scheduleSync(); return; }
+      const changed = dirtyDays();
+      if (changed.length === 0) return;
+      const snapshot = changed.map(d => JSON.parse(JSON.stringify(d)));
+      syncInFlight = true;
+      try {
+        const res = await fetch(API_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ days: snapshot })
+        });
+        if (!res.ok) throw new Error(`PUT ${API_URL} returned ${res.status}`);
+        markSynced(snapshot);
+        if (!serverReachable) showToast('Back online: changes synced.', 'success');
+        serverReachable = true;
+      } catch (err) {
+        console.error('Sync failed:', err);
+        if (serverReachable) showToast('Could not reach the journal server. Saved in this browser; will retry.', 'error');
+        serverReachable = false;
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(syncNow, 15000);
+      } finally {
+        syncInFlight = false;
+      }
+    }
+
+    function scheduleSync() {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(syncNow, 400);
+    }
+
+    function persistData() {
+      writeLocalCache();
+      scheduleSync();
+    }
+
+    // Pick up changes made on another device when this tab comes back.
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState !== 'visible' || modalDraft) return;
+      if (dirtyDays().length > 0) { syncNow(); return; }
+      try {
+        const serverDays = await fetchServerDays();
+        if (serverDays.length === 0) return;
+        rumDays = mergeWithDefaults(serverDays);
+        lastSynced = {};
+        markSynced(rumDays);
+        writeLocalCache();
+        renderAll();
+        serverReachable = true;
+      } catch (err) {
+        serverReachable = false;
+      }
+    });
+
+    function populateParseDayDropdown() {
+      const sel = document.getElementById('parse-target-day');
+      if (!sel) return;
+      sel.innerHTML = rumDays.map(d => `<option value="${d.day}">Day ${d.day}${d.name ? ' — ' + escapeHTML(d.name) : ''}</option>`).join('');
+    }
+
+    // ==========================================
+    // 3. VIEW & KPI DASHBOARD UPDATES
+    // ==========================================
+    function switchView(viewName) {
+      const calView = document.getElementById('view-calendar');
+      const anaView = document.getElementById('view-analytics');
+      const tabCal = document.getElementById('tab-calendar');
+      const tabAna = document.getElementById('tab-analytics');
+
+      if (viewName === 'calendar') {
+        calView.classList.remove('hidden');
+        anaView.classList.add('hidden');
+        tabCal.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-brass text-emeraldDeep shadow';
+        tabAna.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-emerald-200 hover:text-white';
+        renderGrid();
+      } else {
+        calView.classList.add('hidden');
+        anaView.classList.remove('hidden');
+        tabAna.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-brass text-emeraldDeep shadow';
+        tabCal.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-emerald-200 hover:text-white';
+        renderAnalytics();
+      }
+    }
+
+    function updateDashboardStats() {
+      const tastedList = rumDays.filter(d => d.tasted);
+      const count = tastedList.length;
+      const pct = Math.round((count / 24) * 100);
+
+      document.getElementById('stat-progress').textContent = `${count} / 24 Tasted`;
+      document.getElementById('stat-percent').textContent = `${pct}%`;
+
+      const ratedList = tastedList.filter(d => d.rating > 0);
+      if (ratedList.length > 0) {
+        const avg = (ratedList.reduce((acc, d) => acc + d.rating, 0) / ratedList.length).toFixed(2);
+        document.getElementById('stat-avg-rating').textContent = `${avg} ★`;
+
+        const sorted = [...ratedList].sort((a, b) => b.rating - a.rating);
+        const top = sorted[0];
+        document.getElementById('stat-top-rum').textContent = `Day ${top.day}: ${top.name || 'Unnamed'} (${top.rating}★)`;
+      } else {
+        document.getElementById('stat-avg-rating').textContent = '— ★';
+        document.getElementById('stat-top-rum').textContent = 'None rated yet';
+      }
+
+      const buyCount = rumDays.filter(d => d.buyVerdict === 'Yes').length;
+      document.getElementById('stat-buy-count').textContent = `${buyCount} ${buyCount === 1 ? 'Bottle' : 'Bottles'}`;
+    }
+
+    // ==========================================
+    // 4. ADVENT CALENDAR GRID RENDERING
+    // ==========================================
+    function setStatusFilter(val) {
+      currentFilterStatus = val;
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('calendar-grid');
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const styleFilter = document.getElementById('filter-style').value;
+      const sortBy = document.getElementById('sort-by').value;
+
+      let filtered = rumDays.filter(d => {
+        if (currentFilterStatus === 'tasted' && !d.tasted) return false;
+        if (currentFilterStatus === 'untasted' && d.tasted) return false;
+        if (currentFilterStatus === 'wishlist' && d.buyVerdict !== 'Yes') return false;
+        if (styleFilter !== 'all' && d.style !== styleFilter) return false;
+
+        if (query) {
+          const haystack = [
+            `day ${d.day}`,
+            d.name,
+            d.origin,
+            d.style,
+            d.age,
+            d.notes,
+            ...(d.nose || []),
+            ...(d.palate || []),
+            ...(d.texture || [])
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(query)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === 'rating-desc') return (b.rating || 0) - (a.rating || 0) || a.day - b.day;
+        if (sortBy === 'abv-desc') return (parseFloat(b.abv) || 0) - (parseFloat(a.abv) || 0) || a.day - b.day;
+        if (sortBy === 'sweetness-desc') return (b.sweetness || 0) - (a.sweetness || 0) || a.day - b.day;
+        return a.day - b.day;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-emeraldCard/60 border border-brass/20 rounded-2xl p-10 text-center">
+            <p class="font-serif text-lg text-brassLight">No Advent Doors Match Your Filter</p>
+            <p class="text-xs text-emerald-300/75 mt-1">Try clearing your search query or switching back to "All 24 Doors".</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(d => {
+        const isTasted = d.tasted;
+        const isMystery = isPlaceholderName(d.name, d.day);
+        const displayTitle = d.name || `Door #${d.day} — Mystery Rum`;
+        const displayOrigin = d.origin || 'Click "Bulk Import All 24" or enter origin';
+        const combinedTags = [...new Set([...(d.palate || []), ...(d.nose || []), ...(d.texture || [])])].slice(0, 3);
+        const hasOfficialInfo = Boolean((d.officialStory && !isPlaceholderStory(d.officialStory, d.day)) || d.officialTasting || d.imageUrl);
+
+        const cardBg = isTasted
+          ? 'bg-gradient-to-br from-emeraldCard via-[#0e3127] to-mahogany/70 border-brass/50 gold-border-glow'
+          : 'bg-emeraldCard/70 hover:bg-emeraldHover/80 border-brass/20';
+
+        return `
+          <div onclick="openModal(${d.day})" class="group cursor-pointer rounded-2xl border ${cardBg} p-4 sm:p-5 transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between relative overflow-hidden">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-10 h-10 rounded-xl ${isTasted ? 'bg-brass text-emeraldDeep' : 'bg-emeraldDeep text-brass border border-brass/30'} font-serif font-bold text-base flex items-center justify-center shadow shrink-0">
+                    ${d.day}
+                  </span>
+                  <div>
+                    <span class="text-[10px] uppercase tracking-wider font-semibold ${isTasted ? 'text-emerald-300' : 'text-emerald-400/60'}">
+                      ${isTasted ? '✓ Tasted' : 'Door Closed'}
+                    </span>
+                    ${d.abv ? `<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-mahogany text-amber-200 border border-brass/20">${d.abv}% ABV</span>` : ''}
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1">
+                  ${hasOfficialInfo ? `<span title="Official Bottle Info Loaded" class="px-1.5 py-0.5 rounded-md bg-emeraldDeep/90 border border-brass/30 text-brass text-[10px]">📜</span>` : ''}
+                  ${d.buyVerdict === 'Yes' ? `
+                    <span title="Would Buy Full Bottle" class="px-2 py-0.5 rounded-full bg-brass/20 border border-brass/50 text-brassLight text-[10px] font-bold">
+                      ★ Buy
+                    </span>
+                  ` : ''}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3">
+                ${d.imageUrl ? `
+                  <div class="w-11 h-14 rounded-lg bg-emeraldDeep/90 border border-brass/25 p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                    <img src="${escapeHTML(d.imageUrl)}" alt="" class="max-h-full max-w-full object-contain" onerror="this.parentElement.innerHTML = buildBottleSVG({day:${d.day}, name:'${escapeAttr(d.name)}', origin:'${escapeAttr(d.origin)}', abv:'${escapeAttr(d.abv)}'}, 'card')" />
+                  </div>
+                ` : buildBottleSVG(d, 'card')}
+                <div class="min-w-0 flex-1">
+                  <h3 class="font-serif text-base sm:text-lg font-bold ${!isMystery ? 'text-white' : 'text-emerald-200/80 italic'} group-hover:text-brassLight transition line-clamp-1">
+                    ${escapeHTML(displayTitle)}
+                  </h3>
+                  <p class="text-xs text-emerald-300/75 mt-0.5 truncate">${escapeHTML(displayOrigin)}</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 mt-3">
+                ${d.style ? `<span class="px-2 py-0.5 rounded-lg bg-emeraldDeep/90 border border-brass/25 text-[10px] font-medium text-brassLight">${escapeHTML(d.style)}</span>` : ''}
+                ${isTasted ? `<span class="px-2 py-0.5 rounded-lg bg-mahogany/80 border border-brass/20 text-[10px] font-medium text-amber-200">Sweetness: ${d.sweetness}/5</span>` : ''}
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-brass/15 space-y-2.5">
+              ${combinedTags.length > 0 ? `
+                <div class="flex flex-wrap gap-1">
+                  ${combinedTags.map(tag => `<span class="px-2 py-0.5 rounded-md bg-emeraldDeep/80 text-[10px] text-emerald-200 border border-emerald-500/20">${escapeHTML(tag)}</span>`).join('')}
+                </div>
+              ` : `
+                <p class="text-[11px] text-emerald-400/50 italic">No sensory tags logged yet</p>
+              `}
+
+              <div class="flex items-center justify-between">
+                <div class="text-xs font-bold text-brassLight">
+                  ${d.rating > 0 ? renderStaticStars(d.rating) + ` <span class="ml-1 text-white">${d.rating.toFixed(1)}</span>` : '<span class="text-emerald-500/60 font-normal">Unrated</span>'}
+                </div>
+                <span class="text-[11px] font-semibold text-brass group-hover:translate-x-0.5 transition">
+                  Open Sheet →
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStaticStars(score) {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        if (score >= i) {
+          html += '<span class="text-brass">★</span>';
+        } else if (score >= i - 0.5) {
+          html += '<span class="text-brass">⯪</span>';
+        } else {
+          html += '<span class="text-emerald-700">★</span>';
+        }
+      }
+      return html;
+    }
+
+    // ==========================================
+    // 5. MODAL EVALUATION LOGIC
+    // ==========================================
+    function openModal(dayNum) {
+      const original = rumDays.find(d => d.day === dayNum);
+      if (!original) return;
+
+      modalDraft = JSON.parse(JSON.stringify(original));
+
+      document.getElementById('form-day-num').value = modalDraft.day;
+      document.getElementById('modal-day-badge').textContent = modalDraft.day;
+      document.getElementById('modal-header-title').textContent = `Day ${modalDraft.day} Tasting Sheet`;
+
+      document.getElementById('form-tasted').checked = modalDraft.tasted;
+      document.getElementById('form-name').value = isPlaceholderName(modalDraft.name, modalDraft.day) ? '' : modalDraft.name;
+      document.getElementById('form-origin').value = isPlaceholderOrigin(modalDraft.origin) ? '' : modalDraft.origin;
+      document.getElementById('form-abv').value = modalDraft.abv || '';
+      document.getElementById('form-style').value = modalDraft.style || '';
+      document.getElementById('form-age').value = modalDraft.age || '';
+      document.getElementById('form-notes').value = modalDraft.notes || '';
+
+      document.getElementById('form-image-url').value = modalDraft.imageUrl || '';
+      document.getElementById('form-official-story').value = modalDraft.officialStory || '';
+      document.getElementById('form-official-tasting').value = modalDraft.officialTasting || '';
+      updateModalImagePreview(modalDraft.imageUrl || '');
+      updateSpoilerShieldUI();
+
+      renderStarSelector();
+      updateVerdictUI();
+      updateSweetnessUI();
+      updateServingUI();
+      updateFinishUI();
+      renderTagChips('nose');
+      renderTagChips('palate');
+      renderTagChips('texture');
+
+      document.getElementById('tasting-modal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function updateModalImagePreview(url) {
+      if (!modalDraft) return;
+      modalDraft.imageUrl = (url || '').trim();
+      const imgEl = document.getElementById('modal-bottle-img');
+      const fallbackEl = document.getElementById('modal-bottle-fallback');
+      const clearBtn = document.getElementById('clear-img-btn');
+
+      // Always keep the bespoke SVG bottle label rendered behind/as fallback
+      const liveEntry = {
+        ...modalDraft,
+        name: document.getElementById('form-name')?.value.trim() || modalDraft.name,
+        origin: document.getElementById('form-origin')?.value.trim() || modalDraft.origin,
+        abv: document.getElementById('form-abv')?.value || modalDraft.abv
+      };
+      fallbackEl.innerHTML = buildBottleSVG(liveEntry, 'modal');
+
+      if (modalDraft.imageUrl) {
+        imgEl.onerror = handleModalImageError;
+        imgEl.src = modalDraft.imageUrl;
+        imgEl.classList.remove('hidden');
+        fallbackEl.classList.add('hidden');
+        clearBtn.classList.remove('hidden');
+      } else {
+        imgEl.onerror = null;
+        imgEl.removeAttribute('src');
+        imgEl.classList.add('hidden');
+        fallbackEl.classList.remove('hidden');
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    function handleModalImageError() {
+      const imgEl = document.getElementById('modal-bottle-img');
+      const fallbackEl = document.getElementById('modal-bottle-fallback');
+      if (imgEl) imgEl.classList.add('hidden');
+      if (fallbackEl) fallbackEl.classList.remove('hidden');
+    }
+
+    window.handleModalImageError = handleModalImageError;
+
+    function clearModalImage() {
+      document.getElementById('form-image-url').value = '';
+      updateModalImagePreview('');
+    }
+
+    function handleBottlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const tempImg = new Image();
+        tempImg.onload = function() {
+          const maxDim = 420;
+          let w = tempImg.width;
+          let h = tempImg.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(tempImg, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          document.getElementById('form-image-url').value = compressedDataUrl;
+          updateModalImagePreview(compressedDataUrl);
+          showToast('Bottle photo attached!', 'success');
+        };
+        tempImg.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function toggleOfficialSpoiler() {
+      if (!modalDraft) return;
+      modalDraft.spoilerRevealed = !modalDraft.spoilerRevealed;
+      updateSpoilerShieldUI();
+    }
+
+    function updateSpoilerShieldUI() {
+      const shield = document.getElementById('official-spoiler-shield');
+      const btnText = document.getElementById('spoiler-toggle-text');
+      const btnIcon = document.getElementById('spoiler-toggle-icon');
+      const hasContent = Boolean((modalDraft.officialStory || '').trim() || (modalDraft.officialTasting || '').trim());
+
+      if (modalDraft.spoilerRevealed || !hasContent) {
+        shield.classList.add('hidden');
+        btnText.textContent = 'Hide Official Notes';
+        btnIcon.textContent = '🙈';
+      } else {
+        shield.classList.remove('hidden');
+        btnText.textContent = 'Reveal Official Notes';
+        btnIcon.textContent = '👁️';
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('tasting-modal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      modalDraft = null;
+    }
+
+    function navigateModalDay(offset) {
+      if (!modalDraft) return;
+      commitDraftToState(false);
+      let nextDay = modalDraft.day + offset;
+      if (nextDay < 1) nextDay = 24;
+      if (nextDay > 24) nextDay = 1;
+      openModal(nextDay);
+    }
+
+    function renderStarSelector() {
+      const container = document.getElementById('star-selector');
+      const rating = modalDraft.rating || 0;
+      document.getElementById('rating-display-text').textContent = `${rating.toFixed(1)} / 5.0 ★`;
+
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        const leftVal = i - 0.5;
+        const rightVal = i;
+        const isFull = rating >= rightVal;
+        const isHalf = !isFull && rating >= leftVal;
+
+        html += `
+          <div class="relative w-9 h-9 flex items-center justify-center rounded-xl bg-emeraldCard border border-brass/25 cursor-pointer hover:border-brass transition">
+            <button type="button" onclick="setDraftRating(${leftVal})" title="${leftVal} Stars" class="absolute inset-y-0 left-0 w-1/2 z-10"></button>
+            <button type="button" onclick="setDraftRating(${rightVal})" title="${rightVal} Stars" class="absolute inset-y-0 right-0 w-1/2 z-10"></button>
+            <svg class="w-6 h-6 pointer-events-none" viewBox="0 0 24 24">
+              <defs>
+                <linearGradient id="half-grad-${i}">
+                  <stop offset="50%" stop-color="#d4a359"/>
+                  <stop offset="50%" stop-color="#143b30"/>
+                </linearGradient>
+              </defs>
+              <path fill="${isFull ? '#d4a359' : (isHalf ? `url(#half-grad-${i})` : '#143b30')}" stroke="#d4a359" stroke-width="1.2"
+                d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function setDraftRating(val) {
+      modalDraft.rating = (modalDraft.rating === val) ? 0 : val;
+      if (modalDraft.rating > 0) {
+        document.getElementById('form-tasted').checked = true;
+      }
+      renderStarSelector();
+    }
+
+    function setBuyVerdict(verdict) {
+      modalDraft.buyVerdict = (modalDraft.buyVerdict === verdict) ? '' : verdict;
+      updateVerdictUI();
+    }
+
+    function updateVerdictUI() {
+      document.querySelectorAll('.verdict-btn').forEach(btn => {
+        const active = btn.dataset.verdict === modalDraft.buyVerdict;
+        btn.className = active
+          ? 'verdict-btn py-2 px-3 rounded-xl border border-brass bg-brass text-emeraldDeep text-xs font-bold shadow transition'
+          : 'verdict-btn py-2 px-3 rounded-xl border border-brass/25 bg-emeraldCard text-xs font-semibold text-emerald-200 hover:border-brass transition';
+      });
+    }
+
+    function updateSweetnessUI() {
+      const val = parseInt(document.getElementById('form-sweetness').value, 10);
+      if (modalDraft) modalDraft.sweetness = val;
+      document.getElementById('sweetness-label').textContent = SWEETNESS_LABELS[val] || `${val}/5`;
+    }
+
+    function setServingStyle(style) {
+      modalDraft.serving = style;
+      updateServingUI();
+    }
+
+    function updateServingUI() {
+      document.querySelectorAll('.serving-btn').forEach(btn => {
+        const active = btn.dataset.serving === modalDraft.serving;
+        btn.className = active
+          ? 'serving-btn py-2 px-2 rounded-xl border border-brass bg-brass text-emeraldDeep text-xs font-bold shadow transition'
+          : 'serving-btn py-2 px-2 rounded-xl border border-brass/25 bg-emeraldCard text-xs font-semibold text-emerald-200 hover:border-brass transition';
+      });
+    }
+
+    function setFinishLength(len) {
+      modalDraft.finish = len;
+      updateFinishUI();
+    }
+
+    function updateFinishUI() {
+      document.querySelectorAll('.finish-btn').forEach(btn => {
+        const active = btn.dataset.finish === modalDraft.finish;
+        btn.className = active
+          ? 'finish-btn px-2.5 py-1 rounded-lg border border-brass bg-brass text-emeraldDeep text-xs font-bold shadow transition'
+          : 'finish-btn px-2.5 py-1 rounded-lg border border-brass/25 bg-emeraldCard text-xs font-medium text-emerald-200 hover:border-brass transition';
+      });
+    }
+
+    function renderTagChips(category) {
+      const container = document.getElementById(`${category}-chips`);
+      const selected = modalDraft[category] || [];
+      const allTags = [...new Set([...LEXICON[category], ...selected])];
+
+      container.innerHTML = allTags.map(tag => {
+        const isSelected = selected.includes(tag);
+        const btnClass = isSelected
+          ? 'bg-brass text-emeraldDeep border-brass font-bold shadow-sm'
+          : 'bg-emeraldCard/90 text-emerald-200 border-brass/20 hover:border-brass/50';
+
+        return `
+          <button type="button" onclick="toggleTag('${category}', '${escapeAttr(tag)}')" class="px-2.5 py-1 rounded-lg border text-xs transition ${btnClass}">
+            ${isSelected ? '✓ ' : ''}${escapeHTML(tag)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleTag(category, tag) {
+      const list = modalDraft[category] || [];
+      const idx = list.indexOf(tag);
+      if (idx > -1) {
+        list.splice(idx, 1);
+      } else {
+        list.push(tag);
+        document.getElementById('form-tasted').checked = true;
+      }
+      modalDraft[category] = list;
+      renderTagChips(category);
+    }
+
+    function handleCustomTagKey(event, category) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addCustomTag(category);
+      }
+    }
+
+    function addCustomTag(category) {
+      const input = document.getElementById(`custom-${category}-input`);
+      const raw = input.value.trim();
+      if (!raw) return;
+      const formatted = raw.charAt(0).toUpperCase() + raw.slice(1);
+      if (!modalDraft[category].includes(formatted)) {
+        modalDraft[category].push(formatted);
+        document.getElementById('form-tasted').checked = true;
+      }
+      input.value = '';
+      renderTagChips(category);
+    }
+
+    function saveModalEntry(event) {
+      event.preventDefault();
+      commitDraftToState(true);
+      closeModal();
+    }
+
+    function commitDraftToState(showFeedback = true) {
+      if (!modalDraft) return;
+      const defaults = createInitialData().find(d => d.day === modalDraft.day);
+      const enteredName = document.getElementById('form-name').value.trim();
+      const enteredOrigin = document.getElementById('form-origin').value.trim();
+
+      modalDraft.tasted = document.getElementById('form-tasted').checked;
+      modalDraft.name = enteredName || defaults.name;
+      modalDraft.origin = enteredOrigin || defaults.origin;
+      modalDraft.abv = document.getElementById('form-abv').value ? parseFloat(document.getElementById('form-abv').value) : '';
+      modalDraft.style = document.getElementById('form-style').value;
+      modalDraft.age = document.getElementById('form-age').value.trim();
+      modalDraft.imageUrl = document.getElementById('form-image-url').value.trim();
+      modalDraft.officialStory = document.getElementById('form-official-story').value.trim();
+      modalDraft.officialTasting = document.getElementById('form-official-tasting').value.trim();
+      modalDraft.notes = document.getElementById('form-notes').value.trim();
+
+      const index = rumDays.findIndex(d => d.day === modalDraft.day);
+      if (index !== -1) {
+        rumDays[index] = JSON.parse(JSON.stringify(modalDraft));
+      }
+      persistData();
+      populateParseDayDropdown();
+      updateDashboardStats();
+      renderGrid();
+      if (showFeedback) {
+        showToast(`Saved Day ${modalDraft.day} tasting notes!`, 'success');
+      }
+    }
+
+    function resetCurrentDay() {
+      if (!modalDraft) return;
+      const dayNum = modalDraft.day;
+      const freshDefault = createInitialData().find(d => d.day === dayNum);
+      modalDraft = freshDefault;
+      openModal(dayNum);
+      showToast(`Day ${dayNum} reset to default.`, 'info');
+    }
+
+    // ==========================================
+    // 5B. QUICK-PARSE CALENDAR IMPORTER
+    // ==========================================
+    function openQuickParseModal(preselectedDay = null) {
+      populateParseDayDropdown();
+      const targetSel = document.getElementById('parse-target-day');
+      if (preselectedDay) {
+        targetSel.value = preselectedDay;
+      } else if (modalDraft) {
+        targetSel.value = modalDraft.day;
+      }
+      document.getElementById('parse-raw-input').value = '';
+      document.getElementById('parse-image-url').value = '';
+      document.getElementById('quick-parse-modal').classList.remove('hidden');
+    }
+
+    function closeQuickParseModal() {
+      document.getElementById('quick-parse-modal').classList.add('hidden');
+    }
+
+    function executeQuickParse() {
+      const targetDay = parseInt(document.getElementById('parse-target-day').value, 10);
+      const rawInput = document.getElementById('parse-raw-input').value.trim();
+      const manualImgUrl = document.getElementById('parse-image-url').value.trim();
+
+      if (!rawInput && !manualImgUrl) {
+        showToast('Please paste text, HTML, or an image URL first.', 'error');
+        return;
+      }
+
+      let extractedImg = manualImgUrl;
+      let cleanText = rawInput;
+
+      if (/<[a-z][\s\S]*>/i.test(rawInput)) {
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = rawInput;
+        if (!extractedImg) {
+          const imgTag = tempDiv.querySelector('img');
+          if (imgTag && imgTag.getAttribute('src')) {
+            let src = imgTag.getAttribute('src');
+            if (src.startsWith('//')) src = 'https:' + src;
+            extractedImg = src;
+          }
+        }
+        cleanText = tempDiv.innerText || tempDiv.textContent || '';
+      }
+
+      const lines = cleanText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      let parsedAbv = '';
+      const abvMatch = cleanText.match(/(\d{2}(?:[.,]\d{1,2})?)\s*%(?:\s*ABV|\s*vol)?/i) || cleanText.match(/ABV[:\s]+(\d{2}(?:[.,]\d{1,2})?)/i);
+      if (abvMatch) {
+        parsedAbv = parseFloat(abvMatch[1].replace(',', '.'));
+      }
+
+      let parsedOrigin = '';
+      const originLine = lines.find(l => /^(origin|country|region|distillery)[:\s-]/i.test(l));
+      if (originLine) {
+        parsedOrigin = originLine.replace(/^(origin|country|region|distillery)[:\s-]+/i, '').trim();
+      } else {
+        const countries = ['Jamaica', 'Barbados', 'Guyana', 'Trinidad', 'Martinique', 'Guadeloupe', 'Cuba', 'Dominican Republic', 'Guatemala', 'Nicaragua', 'Costa Rica', 'Panama', 'Venezuela', 'Colombia', 'Peru', 'Brazil', 'Fiji', 'Mauritius', 'Reunion', 'Australia', 'Scotland', 'England', 'Philippines', 'Thailand', 'India', 'Haiti', 'Puerto Rico', 'St. Lucia', 'Grenada', 'Antigua'];
+        const foundCountry = countries.find(c => new RegExp(`\\b${c}\\b`, 'i').test(cleanText));
+        if (foundCountry) parsedOrigin = foundCountry;
+      }
+
+      let parsedName = '';
+      for (const line of lines) {
+        const stripped = line.replace(/^day\s*\d+\s*[-–:|.]?\s*/i, '').trim();
+        if (stripped.length >= 3 && stripped.length <= 85 && !/^(origin|country|abv|style|tasting\s*notes|nose|palate|finish)[:\s-]/i.test(stripped)) {
+          parsedName = stripped;
+          break;
+        }
+      }
+
+      let parsedStyle = '';
+      if (/agricole|cane\s*juice|martinique|guadeloupe|clairin/i.test(cleanText)) {
+        parsedStyle = 'Cane Juice - Agricole';
+      } else if (/spiced|botanical|infused|ginger|cinnamon/i.test(cleanText)) {
+        parsedStyle = 'Spiced / Botanical';
+      } else if (/navy|overproof|gunpowder|54\.5|57%/i.test(cleanText)) {
+        parsedStyle = 'Navy / Overproof';
+      } else if (/pot\s*still|jamaica|funk|hogo|esters/i.test(cleanText)) {
+        parsedStyle = 'Molasses - English Pot';
+      } else if (/solera|column\s*still|ron\s+/i.test(cleanText)) {
+        parsedStyle = 'Molasses - Spanish Column';
+      }
+
+      let parsedTasting = '';
+      let parsedStory = '';
+      const tastingSplit = cleanText.split(/(?:tasting\s*notes|nose\s*&?\s*palate|flavour\s*profile|flavor\s*profile)[:\s-]*/i);
+      if (tastingSplit.length > 1) {
+        parsedStory = tastingSplit[0].trim();
+        parsedTasting = tastingSplit.slice(1).join(' ').trim();
+      } else {
+        const sensoryLines = lines.filter(l => /^(nose|palate|taste|aroma|finish)[:\s-]/i.test(l));
+        if (sensoryLines.length > 0) {
+          parsedTasting = sensoryLines.join('\n');
+          parsedStory = lines.filter(l => !sensoryLines.includes(l) && l !== parsedName).join('\n');
+        } else {
+          parsedStory = lines.filter(l => l !== parsedName).join('\n');
+        }
+      }
+
+      const idx = rumDays.findIndex(d => d.day === targetDay);
+      if (idx !== -1) {
+        const target = rumDays[idx];
+        if (parsedName) target.name = parsedName;
+        if (parsedOrigin) target.origin = parsedOrigin;
+        if (parsedAbv) target.abv = parsedAbv;
+        if (parsedStyle && !target.style) target.style = parsedStyle;
+        if (extractedImg) target.imageUrl = extractedImg;
+        if (parsedStory) target.officialStory = parsedStory;
+        if (parsedTasting) target.officialTasting = parsedTasting;
+        target.spoilerRevealed = true;
+
+        persistData();
+        populateParseDayDropdown();
+        updateDashboardStats();
+        renderGrid();
+        closeQuickParseModal();
+        openModal(targetDay);
+        showToast(`Populated Day ${targetDay} from pasted calendar info!`, 'success');
+      }
+    }
+
+    // ==========================================
+    // 5C. BULK AUTO-IMPORT ALL 24 DAYS
+    // ==========================================
+    function openBulkParseModal() {
+      document.getElementById('bulk-raw-input').value = '';
+      document.getElementById('bulk-parse-modal').classList.remove('hidden');
+    }
+
+    function closeBulkParseModal() {
+      document.getElementById('bulk-parse-modal').classList.add('hidden');
+    }
+
+    function parseSingleDayBlock(dayNum, blockText, blockImgUrl = '') {
+      const lines = blockText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      let parsedAbv = '';
+      const abvMatch = blockText.match(/(\d{2}(?:[.,]\d{1,2})?)\s*%(?:\s*ABV|\s*vol)?/i) || blockText.match(/ABV[:\s]+(\d{2}(?:[.,]\d{1,2})?)/i);
+      if (abvMatch) {
+        parsedAbv = parseFloat(abvMatch[1].replace(',', '.'));
+      }
+
+      let parsedOrigin = '';
+      const originLine = lines.find(l => /^(origin|country|region|distillery)[:\s-]/i.test(l));
+      if (originLine) {
+        parsedOrigin = originLine.replace(/^(origin|country|region|distillery)[:\s-]+/i, '').trim();
+      } else {
+        const countries = ['Jamaica', 'Barbados', 'Guyana', 'Trinidad', 'Martinique', 'Guadeloupe', 'Cuba', 'Dominican Republic', 'Guatemala', 'Nicaragua', 'Costa Rica', 'Panama', 'Venezuela', 'Colombia', 'Peru', 'Brazil', 'Fiji', 'Mauritius', 'Reunion', 'Australia', 'Scotland', 'England', 'Philippines', 'Thailand', 'India', 'Haiti', 'Puerto Rico', 'St. Lucia', 'Grenada', 'Antigua', 'Belize', 'El Salvador', 'Mexico', 'Spain', 'France'];
+        const foundCountry = countries.find(c => new RegExp(`\\b${c}\\b`, 'i').test(blockText));
+        if (foundCountry) parsedOrigin = foundCountry;
+      }
+
+      let parsedName = '';
+      for (const line of lines) {
+        const stripped = line.replace(/^day\s*\d+\s*[-–:|.]?\s*/i, '').trim();
+        if (
+          stripped.length >= 3 &&
+          stripped.length <= 85 &&
+          !/^(open\s*day|click\s*to\s*reveal|origin|country|abv|style|tasting\s*notes|nose|palate|finish|read\s*more)[:\s-]?/i.test(stripped)
+        ) {
+          parsedName = stripped;
+          break;
+        }
+      }
+
+      let parsedStyle = '';
+      if (/agricole|cane\s*juice|martinique|guadeloupe|clairin/i.test(blockText)) {
+        parsedStyle = 'Cane Juice - Agricole';
+      } else if (/spiced|botanical|infused|ginger|cinnamon/i.test(blockText)) {
+        parsedStyle = 'Spiced / Botanical';
+      } else if (/navy|overproof|gunpowder|54\.5|57%/i.test(blockText)) {
+        parsedStyle = 'Navy / Overproof';
+      } else if (/pot\s*still|jamaica|funk|hogo|esters/i.test(blockText)) {
+        parsedStyle = 'Molasses - English Pot';
+      } else if (/solera|column\s*still|ron\s+/i.test(blockText)) {
+        parsedStyle = 'Molasses - Spanish Column';
+      }
+
+      let parsedTasting = '';
+      let parsedStory = '';
+      const tastingSplit = blockText.split(/(?:tasting\s*notes|nose\s*&?\s*palate|flavour\s*profile|flavor\s*profile)[:\s-]*/i);
+      if (tastingSplit.length > 1) {
+        parsedStory = tastingSplit[0].trim();
+        parsedTasting = tastingSplit.slice(1).join(' ').trim();
+      } else {
+        const sensoryLines = lines.filter(l => /^(nose|palate|taste|aroma|finish)[:\s-]/i.test(l));
+        if (sensoryLines.length > 0) {
+          parsedTasting = sensoryLines.join('\n');
+          parsedStory = lines.filter(l => !sensoryLines.includes(l) && l !== parsedName).join('\n');
+        } else {
+          parsedStory = lines.filter(l => l !== parsedName).join('\n');
+        }
+      }
+
+      return {
+        name: parsedName,
+        origin: parsedOrigin,
+        abv: parsedAbv,
+        style: parsedStyle,
+        imageUrl: blockImgUrl,
+        officialStory: parsedStory,
+        officialTasting: parsedTasting
+      };
+    }
+
+    function executeBulkParse() {
+      const rawInput = document.getElementById('bulk-raw-input').value.trim();
+      const overwrite = document.getElementById('bulk-overwrite-existing').checked;
+
+      if (!rawInput) {
+        showToast('Please paste the copied page text or HTML first.', 'error');
+        return;
+      }
+
+      let cleanText = rawInput;
+      const htmlDayImages = {};
+
+      if (/<[a-z][\s\S]*>/i.test(rawInput)) {
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = rawInput;
+
+        // Map day sections in HTML to any bottle image URLs inside them
+        tempDiv.querySelectorAll('[id*="day-"], [data-day], section, article, div').forEach(el => {
+          const idMatch = (el.id || '').match(/day[-_]?(\d{1,2})/i);
+          const dataDay = el.getAttribute('data-day');
+          const dNum = idMatch ? parseInt(idMatch[1], 10) : (dataDay ? parseInt(dataDay, 10) : null);
+          if (dNum >= 1 && dNum <= 24 && !htmlDayImages[dNum]) {
+            const img = el.querySelector('img[src]');
+            if (img) {
+              let src = img.getAttribute('src');
+              if (src && !src.includes('logo') && !src.includes('icon')) {
+                if (src.startsWith('//')) src = 'https:' + src;
+                htmlDayImages[dNum] = src;
+              }
+            }
+          }
+        });
+
+        cleanText = tempDiv.innerText || tempDiv.textContent || '';
+      }
+
+      // Split text at Day 1..24 markers
+      const dayMarkerRegex = /(?:^|\n)\s*(?:#\s*)?Day\s+(\d{1,2})\b[:\s–-]*/gi;
+      const matches = [];
+      let m;
+      while ((m = dayMarkerRegex.exec(cleanText)) !== null) {
+        const num = parseInt(m[1], 10);
+        if (num >= 1 && num <= 24) {
+          matches.push({ day: num, index: m.index, endOfHeader: m.index + m[0].length });
+        }
+      }
+
+      if (matches.length === 0) {
+        showToast('Could not detect "Day 1" … "Day 24" headings in the pasted text.', 'error');
+        return;
+      }
+
+      let updatedCount = 0;
+      for (let i = 0; i < matches.length; i++) {
+        const curr = matches[i];
+        const nextIndex = (i + 1 < matches.length) ? matches[i + 1].index : cleanText.length;
+        const slice = cleanText.slice(curr.endOfHeader, nextIndex).trim();
+
+        // Skip locked/unrevealed doors if they only contain "Click to reveal"
+        if (!slice || (/^click\s*to\s*reveal/i.test(slice) && slice.length < 45)) {
+          continue;
+        }
+
+        const parsed = parseSingleDayBlock(curr.day, slice, htmlDayImages[curr.day] || '');
+        const idx = rumDays.findIndex(d => d.day === curr.day);
+        if (idx !== -1 && parsed.name) {
+          const target = rumDays[idx];
+          if (overwrite || isPlaceholderName(target.name, curr.day)) {
+            target.name = parsed.name;
+          }
+          if (parsed.origin && (overwrite || isPlaceholderOrigin(target.origin))) {
+            target.origin = parsed.origin;
+          }
+          if (parsed.abv && (overwrite || !target.abv)) {
+            target.abv = parsed.abv;
+          }
+          if (parsed.style && (overwrite || !target.style)) {
+            target.style = parsed.style;
+          }
+          if (parsed.imageUrl && (overwrite || !target.imageUrl)) {
+            target.imageUrl = parsed.imageUrl;
+          }
+          if (parsed.officialStory && (overwrite || isPlaceholderStory(target.officialStory, curr.day))) {
+            target.officialStory = parsed.officialStory;
+          }
+          if (parsed.officialTasting && (overwrite || !target.officialTasting)) {
+            target.officialTasting = parsed.officialTasting;
+          }
+          updatedCount++;
+        }
+      }
+
+      persistData();
+      populateParseDayDropdown();
+      updateDashboardStats();
+      renderGrid();
+      closeBulkParseModal();
+
+      if (updatedCount > 0) {
+        showToast(`Successfully populated ${updatedCount} advent ${updatedCount === 1 ? 'door' : 'doors'}!`, 'success');
+      } else {
+        showToast('Detected Day headers, but Doors 1–22 were still locked ("Click to reveal") when copied.', 'info');
+      }
+    }
+
+    // ==========================================
+    // 6. ANALYTICS & LEADERBOARD VIEW
+    // ==========================================
+    function renderAnalytics() {
+      const tasted = rumDays.filter(d => d.tasted);
+      const leaderboardEl = document.getElementById('leaderboard-list');
+      const topTagsEl = document.getElementById('top-tags-list');
+      const styleEl = document.getElementById('style-breakdown-list');
+
+      const ranked = [...tasted].sort((a, b) => (b.rating || 0) - (a.rating || 0) || a.day - b.day);
+      if (ranked.length === 0) {
+        leaderboardEl.innerHTML = `<p class="text-sm text-emerald-300/70 italic py-6 text-center">No rums tasted yet. Open an advent door to start building your leaderboard!</p>`;
+      } else {
+        leaderboardEl.innerHTML = ranked.map((d, idx) => `
+          <div onclick="openModal(${d.day})" class="cursor-pointer bg-emeraldDeep/80 hover:bg-emeraldHover border border-brass/20 rounded-xl p-3.5 flex items-center justify-between gap-3 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-8 h-8 rounded-lg ${idx === 0 ? 'bg-brass text-emeraldDeep font-bold' : 'bg-emeraldCard text-brassLight'} flex items-center justify-center text-xs shrink-0">
+                #${idx + 1}
+              </span>
+              <div class="min-w-0">
+                <p class="font-serif font-bold text-sm sm:text-base text-white truncate">
+                  Day ${d.day}: ${escapeHTML(d.name || 'Unnamed Expression')}
+                </p>
+                <p class="text-xs text-emerald-300/75 truncate">
+                  ${escapeHTML(d.origin || 'Origin unknown')} ${d.style ? '• ' + escapeHTML(d.style) : ''} ${d.abv ? `• ${d.abv}%` : ''}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${d.buyVerdict === 'Yes' ? `<span class="hidden sm:inline px-2 py-0.5 rounded-full bg-brass/20 text-brassLight text-[10px] font-bold border border-brass/40">Buy Bottle</span>` : ''}
+              <span class="px-2.5 py-1 rounded-lg bg-mahogany text-brassLight font-bold text-xs border border-brass/30">
+                ${d.rating > 0 ? d.rating.toFixed(1) + ' ★' : 'Unrated'}
+              </span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const tagCounts = {};
+      tasted.forEach(d => {
+        [...(d.nose || []), ...(d.palate || []), ...(d.texture || [])].forEach(tag => {
+          tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+        });
+      });
+      const topTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      if (topTags.length === 0) {
+        topTagsEl.innerHTML = `<p class="text-xs text-emerald-300/60 italic">Log flavor and texture tags to uncover your palate trends.</p>`;
+      } else {
+        const maxCount = topTags[0][1];
+        topTagsEl.innerHTML = topTags.map(([tag, count]) => {
+          const widthPct = Math.round((count / maxCount) * 100);
+          return `
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-emerald-100 font-medium">${escapeHTML(tag)}</span>
+                <span class="text-brassLight font-semibold">${count}x</span>
+              </div>
+              <div class="w-full h-2 bg-emeraldDeep rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-brass to-brassLight rounded-full" style="width: ${widthPct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const styleGroups = {};
+      tasted.filter(d => d.style && d.rating > 0).forEach(d => {
+        if (!styleGroups[d.style]) styleGroups[d.style] = { sum: 0, count: 0 };
+        styleGroups[d.style].sum += d.rating;
+        styleGroups[d.style].count += 1;
+      });
+      const styleEntries = Object.entries(styleGroups).sort((a, b) => (b[1].sum / b[1].count) - (a[1].sum / a[1].count));
+      if (styleEntries.length === 0) {
+        styleEl.innerHTML = `<p class="text-xs text-emerald-300/60 italic">Select a Style & Star Rating on tasted rums to compare categories.</p>`;
+      } else {
+        styleEl.innerHTML = styleEntries.map(([style, data]) => {
+          const avg = (data.sum / data.count).toFixed(2);
+          return `
+            <div class="bg-emeraldDeep/80 rounded-xl p-3 border border-brass/15 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-white">${escapeHTML(style)}</p>
+                <p class="text-[11px] text-emerald-400/70">${data.count} ${data.count === 1 ? 'rum' : 'rums'} rated</p>
+              </div>
+              <span class="text-sm font-bold text-brassLight">${avg} ★</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ==========================================
+    // 7. JSON / CSV EXPORT & IMPORT UTILITIES
+    // ==========================================
+    function exportJSON() {
+      const dataStr = JSON.stringify(rumDays, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `24-days-of-rum-green-edition-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON backup file.', 'success');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          const defaults = createInitialData();
+          if (Array.isArray(imported) && imported.length > 0 && imported[0].day !== undefined) {
+            if (imported.length === 24) {
+              rumDays = imported.map((item, idx) => ({ ...defaults[idx], ...item }));
+            } else {
+              imported.forEach(entry => {
+                const idx = rumDays.findIndex(d => d.day === Number(entry.day));
+                if (idx !== -1) {
+                  rumDays[idx] = { ...rumDays[idx], ...entry };
+                }
+              });
+            }
+            persistData();
+            populateParseDayDropdown();
+            updateDashboardStats();
+            renderGrid();
+            renderAnalytics();
+            showToast('Successfully imported tasting data & metadata!', 'success');
+          } else {
+            showToast('Invalid JSON format. Expected an array of day objects.', 'error');
+          }
+        } catch (err) {
+          showToast('Error reading JSON file.', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCSV() {
+      const headers = ['Day', 'Tasted', 'Rum Name', 'Origin', 'ABV %', 'Style', 'Age/Cask', 'Rating', 'Buy Verdict', 'Sweetness (1-5)', 'Serving', 'Finish', 'Nose Tags', 'Palate Tags', 'Texture Tags', 'Official Tasting Notes', 'Personal Notes'];
+      const rows = rumDays.map(d => [
+        d.day,
+        d.tasted ? 'Yes' : 'No',
+        d.name,
+        d.origin,
+        d.abv,
+        d.style,
+        d.age,
+        d.rating || '',
+        d.buyVerdict,
+        d.sweetness,
+        d.serving,
+        d.finish,
+        (d.nose || []).join('; '),
+        (d.palate || []).join('; '),
+        (d.texture || []).join('; '),
+        d.officialTasting || '',
+        d.notes || ''
+      ].map(val => `"${String(val ?? '').replace(/"/g, '""')}"`).join(','));
+
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `24-days-of-rum-tasting-notes-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported CSV spreadsheet!', 'success');
+    }
+
+    // ==========================================
+    // 8. HELPERS & KEYBOARD SHORTCUTS
+    // ==========================================
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    let toastTimeout = null;
+    function showToast(msg, type = 'success') {
+      const banner = document.getElementById('toast-banner');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-message');
+
+      icon.textContent = type === 'error' ? '⚠' : (type === 'info' ? 'ℹ' : '✓');
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3000);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('bulk-parse-modal').classList.contains('hidden')) {
+          closeBulkParseModal();
+        } else if (!document.getElementById('quick-parse-modal').classList.contains('hidden')) {
+          closeQuickParseModal();
+        } else if (!document.getElementById('tasting-modal').classList.contains('hidden')) {
+          closeModal();
+        }
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
