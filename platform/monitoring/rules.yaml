@@ -166,6 +166,19 @@ spec:
             summary: "chaos-lab is burning its 99% error budget 6x too fast (6h and 30m windows)"
         # Both sacrificial namespaces (ADR-0043). The namespace label comes from the
         # series, not a fixed label, so B1's alerts name two namespaces.
+        # F3: a container in the lab was OOM-killed in the last 10 minutes. Grafana's
+        # built-in KubeContainerOomKiller isn't in the homelab folder, so Hermes never
+        # saw F3 (cycles 1 and 2); the slow burn needs longer than F3's 5 minutes.
+        - alert: ChaosLabOOMKilled
+          expr: |
+            (max by (namespace, pod, container) (kube_pod_container_status_last_terminated_reason{cluster="homelab", namespace=~"chaos-lab|chaos-lab-b", reason="OOMKilled"}) == 1)
+            and on (namespace, pod, container)
+            (increase(kube_pod_container_status_restarts_total{cluster="homelab", namespace=~"chaos-lab|chaos-lab-b"}[10m]) > 0)
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: "a container in {{ $labels.namespace }} was OOM-killed in the last 10 minutes"
         - alert: ChaosLabPodNotReady
           expr: |
             (sum by (namespace, pod) (kube_pod_status_ready{cluster="homelab", namespace=~"chaos-lab|chaos-lab-b", condition="true"}) == 0)
