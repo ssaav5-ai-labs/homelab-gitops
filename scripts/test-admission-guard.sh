@@ -198,12 +198,17 @@ CA=("$K" --token="$CT")
 RUNNER=(--as=system:serviceaccount:chaos:chaos-runner)
 expect deny  "claude-agent: create podchaos in chaos-lab itself" "${CA[@]}" auth can-i create podchaos.chaos-mesh.org -n chaos-lab --quiet
 expect deny  "claude-agent: impersonate chaos-runner" "${CA[@]}" auth can-i impersonate serviceaccounts/chaos-runner -n chaos --quiet
-# chaos-runner itself (admin impersonating it). Chaos Mesh objects only in its
-# own namespace `chaos`, never in the lab namespaces it targets (step 10 cycle 1).
+# chaos-runner itself (admin impersonating it). Chaos Mesh objects live in its
+# own namespace `chaos` (step 10 cycle 1). In chaos-lab it holds `create` on the
+# chaos kinds only because Chaos Mesh's validate-auth webhook requires it for
+# the targeted namespace (step 10 cycle 3); it can't read or delete them there.
 CA=("$K")
 expect allow "chaos-runner: create podchaos in chaos" "${CA[@]}" "${RUNNER[@]}" auth can-i create podchaos.chaos-mesh.org -n chaos --quiet
 expect allow "chaos-runner: delete stresschaos in chaos" "${CA[@]}" "${RUNNER[@]}" auth can-i delete stresschaos.chaos-mesh.org -n chaos --quiet
-expect deny  "chaos-runner: create podchaos in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i create podchaos.chaos-mesh.org -n chaos-lab --quiet
+expect allow "chaos-runner: create podchaos in chaos-lab (webhook check)" "${CA[@]}" "${RUNNER[@]}" auth can-i create podchaos.chaos-mesh.org -n chaos-lab --quiet
+expect deny  "chaos-runner: list stresschaos in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i list stresschaos.chaos-mesh.org -n chaos-lab --quiet
+expect deny  "chaos-runner: delete podchaos in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i delete podchaos.chaos-mesh.org -n chaos-lab --quiet
+expect deny  "chaos-runner: create podchaos in chaos-lab-b" "${CA[@]}" "${RUNNER[@]}" auth can-i create podchaos.chaos-mesh.org -n chaos-lab-b --quiet
 expect allow "chaos-runner: port-forward in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i create pods --subresource=portforward -n chaos-lab --quiet
 expect allow "chaos-runner: port-forward (websocket get) in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i get pods --subresource=portforward -n chaos-lab --quiet
 expect deny  "chaos-runner: exec (websocket get) in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i get pods --subresource=exec -n chaos-lab --quiet
