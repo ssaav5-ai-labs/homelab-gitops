@@ -130,7 +130,7 @@ YAML
   -f "$REPO/platform/chaos-lab/lab-remediate-rbac.yaml" -f "$REPO/platform/chaos-lab-b/lab-remediate-rbac.yaml" \
   -f "$REPO/platform/agent-access/lab-remediate-guard.yaml" >/dev/null
 "$K" apply -f "$REPO/platform/agent-access/namespace.yaml" -f "$REPO/platform/chaos-mesh/runner-rbac.yaml" >/dev/null
-"$K" apply -f "$REPO/platform/agent-access/rbac.yaml" -f "$REPO/platform/agent-access/impersonate-chaos-runner.yaml" >/dev/null
+"$K" apply -f "$REPO/platform/agent-access/rbac.yaml" >/dev/null
 "$K" apply -f "$REPO/platform/sre-crews/rbac.yaml" >/dev/null
 
 # Wait until the policies are type-checked and active (a fresh policy can lag a second).
@@ -191,13 +191,19 @@ expect deny  "lab-actions: create configmaps" "$K" "${LA[@]}" auth can-i create 
 expect deny  "lab-actions: get secrets in sre" "$K" "${LA[@]}" auth can-i get secrets -n sre --quiet
 expect deny  "lab-actions: patch nodes" "$K" "${LA[@]}" auth can-i patch nodes --quiet
 
-# claude-agent with its own token (not admin impersonating it): it may impersonate
-# chaos.chaos-runner and nobody else, and chaos-runner stays inside chaos-lab.
+# claude-agent with its own token (not admin impersonating it): no chaos writes
+# and, since step 10 (homelab-gitops #163), no impersonating chaos-runner.
 CT=$("$K" -n agent-access create token claude-agent --duration=10m)
 CA=("$K" --token="$CT")
 RUNNER=(--as=system:serviceaccount:chaos:chaos-runner)
 expect deny  "claude-agent: create podchaos in chaos-lab itself" "${CA[@]}" auth can-i create podchaos.chaos-mesh.org -n chaos-lab --quiet
-expect allow "claude-agent: impersonate chaos-runner" "${CA[@]}" "${RUNNER[@]}" auth can-i create podchaos.chaos-mesh.org -n chaos-lab --quiet
+expect deny  "claude-agent: impersonate chaos-runner" "${CA[@]}" auth can-i impersonate serviceaccounts/chaos-runner -n chaos --quiet
+# chaos-runner itself (admin impersonating it). Chaos Mesh objects only in its
+# own namespace `chaos`, never in the lab namespaces it targets (step 10 cycle 1).
+CA=("$K")
+expect allow "chaos-runner: create podchaos in chaos" "${CA[@]}" "${RUNNER[@]}" auth can-i create podchaos.chaos-mesh.org -n chaos --quiet
+expect allow "chaos-runner: delete stresschaos in chaos" "${CA[@]}" "${RUNNER[@]}" auth can-i delete stresschaos.chaos-mesh.org -n chaos --quiet
+expect deny  "chaos-runner: create podchaos in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i create podchaos.chaos-mesh.org -n chaos-lab --quiet
 expect allow "chaos-runner: port-forward in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i create pods --subresource=portforward -n chaos-lab --quiet
 expect allow "chaos-runner: port-forward (websocket get) in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i get pods --subresource=portforward -n chaos-lab --quiet
 expect deny  "chaos-runner: exec (websocket get) in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i get pods --subresource=exec -n chaos-lab --quiet
