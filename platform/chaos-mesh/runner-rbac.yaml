@@ -1,6 +1,10 @@
-# The chaos-runner (playbook 10 step 8, D3). Writes only in the two sacrificial
-# namespaces, chaos-lab and chaos-lab-b: Chaos Mesh objects, patching
-# Deployments (drift faults F2, F4 and their cleanup) and deleting pods.
+# The chaos-runner (playbook 10 step 8, D3). Writes in the two sacrificial
+# namespaces, chaos-lab and chaos-lab-b (patching Deployments for drift faults
+# F2, F4 and their cleanup, deleting pods), and Chaos Mesh objects in its own
+# namespace `chaos` only. Those objects target the lab by selector; keeping
+# them (and their Events) out of the lab hides them from the agents'
+# namespace-scoped reads (step 10 cycle 1). `chaos` has no
+# chaos-mesh.org/inject annotation, so nothing in it can be a target.
 # Port-forward stays in chaos-lab for the readiness drills Claude runs as
 # chaos-runner; the runner itself reaches podinfo over the pod IP. Reads come
 # from hermes-reader (a copy of view: no Secrets), which includes lab-remediate's
@@ -25,13 +29,6 @@ metadata:
   name: chaos-runner
   namespace: chaos-lab
 rules:
-  - apiGroups: ["chaos-mesh.org"]
-    resources:
-      - podchaos
-      - networkchaos
-      - stresschaos
-      - schedules
-    verbs: ["get", "list", "watch", "create", "delete"]
   # kubectl port-forward reads the pod, then opens pods/portforward. Since
   # kubectl switched to WebSockets the upgrade arrives as a GET, so the API
   # server checks get and create on the subresource. No pods/exec.
@@ -44,6 +41,35 @@ rules:
   - apiGroups: ["apps"]
     resources: ["deployments"]
     verbs: ["get", "list", "patch"]
+---
+# Chaos Mesh objects, in the runner's own namespace only.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: chaos-runner-objects
+  namespace: chaos
+rules:
+  - apiGroups: ["chaos-mesh.org"]
+    resources:
+      - podchaos
+      - networkchaos
+      - stresschaos
+      - schedules
+    verbs: ["get", "list", "watch", "create", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: chaos-runner-objects
+  namespace: chaos
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: chaos-runner-objects
+subjects:
+  - kind: ServiceAccount
+    name: chaos-runner
+    namespace: chaos
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
