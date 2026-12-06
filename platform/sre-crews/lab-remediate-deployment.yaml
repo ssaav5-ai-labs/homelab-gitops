@@ -31,7 +31,7 @@ spec:
         - name: lab-remediate
           # needs the image built from the lab-remediate PR (homelab-agents); bump
           # SRE_CREWS_IMAGE everywhere once it exists
-          image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-9993364@sha256:96aa9b284d412144f4ce995a8bc83c98e0ec3eb45343db39cc7af1b2d82c304b
+          image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-fe1e799@sha256:0f8c4424c976883f10b7910067429a73517e366eee9612e77ac6d8a0e62122e0
           command: ["python", "-m", "sre_crews.lab_remediate"]
           env:
             - name: LAB_REMEDIATE_TOKEN
