@@ -4,4 +4,3 @@ resources:
   - namespace.yaml
   - rbac.yaml
   - lab-remediate-guard.yaml
-  - impersonate-chaos-runner.yaml
