@@ -41,6 +41,14 @@ rules:
   - apiGroups: ["apps"]
     resources: ["deployments"]
     verbs: ["get", "list", "patch"]
+  # Chaos Mesh's validate-auth webhook (enableFilterNamespace) checks that whoever
+  # creates a chaos object may `create` that kind in every namespace it targets,
+  # here chaos-lab. Without this every Chaos Mesh fault was refused at inject
+  # (step 10 cycle 3: F3 and F5, ForbiddenException). create only: no get/list,
+  # so it adds no reads, and the runner still puts the objects in `chaos`.
+  - apiGroups: ["chaos-mesh.org"]
+    resources: ["podchaos", "networkchaos", "stresschaos"]
+    verbs: ["create"]
 ---
 # Chaos Mesh objects, in the runner's own namespace only.
 apiVersion: rbac.authorization.k8s.io/v1
