@@ -18,7 +18,10 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: chaos-lab-b
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: false
+  # No automated sync either (step 10, cycle 2): with selfHeal off, auto-sync
+  # still runs once per new commit on main, and when the lab is OutOfSync at
+  # that moment it reverts the drift. Cycle 2's F2 was undone 3 minutes after
+  # injection by a commit that didn't touch the lab. Git changes here are
+  # applied by sync_app or a manual sync; the runner's preflight skips faults
+  # while the app isn't Synced/Healthy.
+  syncPolicy: {}
