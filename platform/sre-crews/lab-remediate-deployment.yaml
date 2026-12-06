@@ -39,8 +39,10 @@ spec:
                 secretKeyRef:
                   name: lab-remediate
                   key: LAB_REMEDIATE_TOKEN
+            # Armed for the playbook 10 step 10 game day (ADR-0041). Disarm
+            # (back to "shadow") after cycle 3 unless the run review says otherwise.
             - name: REMEDIATION_MODE
-              value: "shadow"
+              value: "armed"
             - name: ALLOWED_NAMESPACES
               value: "chaos-lab,chaos-lab-b"
             - name: ALLOWED_APPS
