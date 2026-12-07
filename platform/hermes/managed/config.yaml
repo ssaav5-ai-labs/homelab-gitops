@@ -87,7 +87,7 @@ mcp_servers:
     connect_timeout: 15
     sampling: {enabled: false}
     tools:
-      include: [investigate_alert, weekly_capacity_report, find_runbook]
+      include: [investigate_alert, weekly_capacity_report, find_runbook, incident_report]
       resources: false
       prompts: false
   lab_actions:
