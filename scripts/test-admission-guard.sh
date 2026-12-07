@@ -195,6 +195,7 @@ expect deny  "lab-actions: patch nodes" "$K" "${LA[@]}" auth can-i patch nodes -
 # and, since step 10 (homelab-gitops #163), no impersonating chaos-runner.
 CT=$("$K" -n agent-access create token claude-agent --duration=10m)
 CA=("$K" --token="$CT")
+AGENT=("${CA[@]}") # claude-agent's own token, for the impersonation checks further down
 RUNNER=(--as=system:serviceaccount:chaos:chaos-runner)
 expect deny  "claude-agent: create podchaos in chaos-lab itself" "${CA[@]}" auth can-i create podchaos.chaos-mesh.org -n chaos-lab --quiet
 expect deny  "claude-agent: impersonate chaos-runner" "${CA[@]}" auth can-i impersonate serviceaccounts/chaos-runner -n chaos --quiet
@@ -204,7 +205,8 @@ expect deny  "claude-agent: impersonate chaos-runner" "${CA[@]}" auth can-i impe
 # the targeted namespace (step 10 cycle 3); it can't read or delete them there.
 CA=("$K")
 expect allow "chaos-runner: create podchaos in chaos" "${CA[@]}" "${RUNNER[@]}" auth can-i create podchaos.chaos-mesh.org -n chaos --quiet
-expect allow "chaos-runner: delete stresschaos in chaos" "${CA[@]}" "${RUNNER[@]}" auth can-i delete stresschaos.chaos-mesh.org -n chaos --quiet
+# Only the podchaos CRD exists on this test API server, so check delete on it.
+expect allow "chaos-runner: delete podchaos in chaos" "${CA[@]}" "${RUNNER[@]}" auth can-i delete podchaos.chaos-mesh.org -n chaos --quiet
 expect allow "chaos-runner: create podchaos in chaos-lab (webhook check)" "${CA[@]}" "${RUNNER[@]}" auth can-i create podchaos.chaos-mesh.org -n chaos-lab --quiet
 expect deny  "chaos-runner: list stresschaos in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i list stresschaos.chaos-mesh.org -n chaos-lab --quiet
 expect deny  "chaos-runner: delete podchaos in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i delete podchaos.chaos-mesh.org -n chaos-lab --quiet
@@ -238,17 +240,18 @@ expect deny  "chaos-runner: list secrets -A" "${CA[@]}" "${RUNNER[@]}" auth can-
 expect deny  "chaos-runner: patch nodes" "${CA[@]}" "${RUNNER[@]}" auth can-i patch nodes --quiet
 expect deny  "chaos-runner: exec in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i create pods --subresource=exec -n chaos-lab --quiet
 expect deny  "chaos-runner: get secrets in chaos-lab" "${CA[@]}" "${RUNNER[@]}" auth can-i get secrets -n chaos-lab --quiet
-for ns in hermes sre argocd chaos agent-access kube-system; do
+# Not `chaos`: since #166 the runner's Chaos Mesh objects live there (allowed above).
+for ns in hermes sre argocd agent-access kube-system; do
   expect deny "chaos-runner: create podchaos in $ns" "${CA[@]}" "${RUNNER[@]}" auth can-i create podchaos.chaos-mesh.org -n "$ns" --quiet
   expect deny "chaos-runner: port-forward in $ns" "${CA[@]}" "${RUNNER[@]}" auth can-i create pods --subresource=portforward -n "$ns" --quiet
 done
 expect deny  "chaos-runner: impersonate further" "${CA[@]}" "${RUNNER[@]}" auth can-i impersonate serviceaccounts -n chaos --quiet
-expect deny  "claude-agent: impersonate chaos.default" "${CA[@]}" --as=system:serviceaccount:chaos:default get pods -n chaos-lab
-expect deny  "claude-agent: impersonate sre.lab-remediate" "${CA[@]}" --as=system:serviceaccount:sre:lab-remediate get pods -n chaos-lab
-expect deny  "claude-agent: impersonate hermes.hermes" "${CA[@]}" --as=system:serviceaccount:hermes:hermes get pods -n chaos-lab
-expect deny  "claude-agent: impersonate user admin" "${CA[@]}" --as=admin get pods -n chaos-lab
-expect deny  "claude-agent: chaos-runner + system:masters" "${CA[@]}" "${RUNNER[@]}" --as-group=system:masters get pods -n chaos-lab
-expect deny  "claude-agent: chaos-runner + uid" "${CA[@]}" "${RUNNER[@]}" --as-uid=1234 get pods -n chaos-lab
+expect deny  "claude-agent: impersonate chaos.default" "${AGENT[@]}" --as=system:serviceaccount:chaos:default get pods -n chaos-lab
+expect deny  "claude-agent: impersonate sre.lab-remediate" "${AGENT[@]}" --as=system:serviceaccount:sre:lab-remediate get pods -n chaos-lab
+expect deny  "claude-agent: impersonate hermes.hermes" "${AGENT[@]}" --as=system:serviceaccount:hermes:hermes get pods -n chaos-lab
+expect deny  "claude-agent: impersonate user admin" "${AGENT[@]}" --as=admin get pods -n chaos-lab
+expect deny  "claude-agent: chaos-runner + system:masters" "${AGENT[@]}" "${RUNNER[@]}" --as-group=system:masters get pods -n chaos-lab
+expect deny  "claude-agent: chaos-runner + uid" "${AGENT[@]}" "${RUNNER[@]}" --as-uid=1234 get pods -n chaos-lab
 
 # hermes-reader is a copy of the built-in view role plus extras. It must still
 # contain every rule of this API server's system:aggregate-to-view (catches a
