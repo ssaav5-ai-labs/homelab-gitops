@@ -179,13 +179,32 @@ spec:
             severity: warning
           annotations:
             summary: "a container in {{ $labels.namespace }} was OOM-killed in the last 10 minutes"
+        # Most of loadgen's requests failing right now. The burn alerts need a 1h
+        # window over 14.4x the budget, which a 5-minute outage never reaches
+        # (step 10 cycle 3b: F5 failed every request for 5 minutes, no alert).
+        - alert: ChaosLabTrafficFailing
+          expr: |
+            (
+              sum(rate(loadgen_requests_total{cluster="homelab", namespace="chaos-lab", result="error"}[2m]))
+              / sum(rate(loadgen_requests_total{cluster="homelab", namespace="chaos-lab"}[2m]))
+            ) > 0.5
+          for: 1m
+          labels:
+            severity: warning
+            namespace: chaos-lab
+          annotations:
+            summary: "more than half of loadgen's requests to podinfo in chaos-lab are failing"
+        # scope="deployment" on the no-podinfo-Ready branches: without it their
+        # labels ({namespace}) are a subset of a pod series' ({namespace, pod}), and
+        # Grafana's math step on a converted rule matches subsets, so one pod came
+        # out 7 times and the rule went to Error (step 10, both B1 runs).
         - alert: ChaosLabPodNotReady
           expr: |
             (sum by (namespace, pod) (kube_pod_status_ready{cluster="homelab", namespace=~"chaos-lab|chaos-lab-b", condition="true"}) == 0)
             or
-            label_replace((sum(kube_pod_status_ready{cluster="homelab", namespace="chaos-lab", pod=~"podinfo-.*", condition="true"}) or vector(0)) < 1, "namespace", "chaos-lab", "", "")
+            label_replace(label_replace((sum(kube_pod_status_ready{cluster="homelab", namespace="chaos-lab", pod=~"podinfo-.*", condition="true"}) or vector(0)) < 1, "namespace", "chaos-lab", "", ""), "scope", "deployment", "", "")
             or
-            label_replace((sum(kube_pod_status_ready{cluster="homelab", namespace="chaos-lab-b", pod=~"podinfo-.*", condition="true"}) or vector(0)) < 1, "namespace", "chaos-lab-b", "", "")
+            label_replace(label_replace((sum(kube_pod_status_ready{cluster="homelab", namespace="chaos-lab-b", pod=~"podinfo-.*", condition="true"}) or vector(0)) < 1, "namespace", "chaos-lab-b", "", ""), "scope", "deployment", "", "")
           for: 5m
           labels:
             severity: warning
