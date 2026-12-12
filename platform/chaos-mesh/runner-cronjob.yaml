@@ -58,6 +58,14 @@ spec:
                 # #homelab-alerts, where Hermes posts incident reports (not secret).
                 - name: SLACK_CHANNEL_ID
                   value: C0CD531B6LX
+                # #homelab-approvals (private), where the runner posts judge-label
+                # cards and the cycle digest (ADR-0044); only the operator's
+                # replies count. Neither ID is secret. Without
+                # SLACK_APPROVALS_TOKEN the runner posts nothing.
+                - name: SLACK_APPROVALS_CHANNEL_ID
+                  value: C0CRU3BQBU3
+                - name: OPERATOR_SLACK_USER_ID
+                  value: U0CDDSVLNKD
                 # GitHub App homelab-chaos-retro, which writes episode records to
                 # the private ssaav5-ai-labs/homelab-chaos-records (not secret;
                 # the App's private key is in the SOPS Secret).
@@ -66,7 +74,9 @@ spec:
                 - name: GITHUB_APP_INSTALLATION_ID
                   value: "189139564"
               # CHAOS_GATEWAY_KEY, GITHUB_APP_PRIVATE_KEY, GRAFANA_TOKEN,
-              # SLACK_HISTORY_TOKEN: secret-generator.yaml (SOPS).
+              # SLACK_HISTORY_TOKEN, SLACK_APPROVALS_TOKEN (Slack app
+              # "Game Day Approvals": chat:write, groups:history; a member of
+              # #homelab-approvals only): secret-generator.yaml (SOPS).
               envFrom:
                 - secretRef:
                     name: chaos-runner
