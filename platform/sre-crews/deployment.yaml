@@ -144,7 +144,7 @@ spec:
             readOnlyRootFilesystem: true
       containers:
         - name: crews
-          image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-615d052@sha256:28d65750eb6a3d2c0ff360b8d7605e807b85ea68beeac58c504a106dae92fedb
+          image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-11ad415@sha256:4ef406bcac070de951eaa3cc506b434bff6766e0a066ea5da0102ae7fd68a3ff
           env:
             - name: LAB_GATEWAY_URL
               value: http://litellm.llm-gateway.svc:4000
