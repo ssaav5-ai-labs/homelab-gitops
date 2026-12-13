@@ -39,10 +39,10 @@ spec:
                 secretKeyRef:
                   name: lab-remediate
                   key: LAB_REMEDIATE_TOKEN
-            # Shadow again after step 10's three armed cycles (ADR-0041). Cycle 3
-            # ended on a safety gate (B1), so arming again is a new PR after review.
+            # Armed for game day 2 (playbook 11 step 5, ADR-0044). Back to shadow
+            # in step 10's disarm PR.
             - name: REMEDIATION_MODE
-              value: "shadow"
+              value: "armed"
             - name: ALLOWED_NAMESPACES
               value: "chaos-lab,chaos-lab-b"
             - name: ALLOWED_APPS
