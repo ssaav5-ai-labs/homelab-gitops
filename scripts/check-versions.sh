@@ -153,6 +153,15 @@ if [[ -f apps/argocd.yaml ]]; then
     echo "OK: SRE_CREWS_IMAGE=$SRE_CREWS_IMAGE matches runner-cronjob.yaml"
   fi
 
+  echo "=== Checking every other sre-crews pin under platform/ ==="
+  while IFS= read -r hit; do
+    PIN="${hit#*image: }"
+    if [[ "$PIN" != "$SRE_CREWS_IMAGE" ]]; then
+      echo "FAIL: SRE_CREWS_IMAGE=$SRE_CREWS_IMAGE but ${hit%%:*} pins $PIN" >&2
+      FAIL=1
+    fi
+  done < <(grep -rH 'image: ghcr.io/ssaav5-ai-labs/sre-crews' platform/ || true)
+
   echo ""
   echo "=== Checking ghcr.io image digests resolve ==="
   if command -v curl >/dev/null 2>&1; then
