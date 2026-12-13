@@ -40,7 +40,11 @@ spec:
           containers:
             - name: eval
               image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-8e4605a@sha256:01f95364d4b66a59111247fe910bfb4a3ba94e03e6da78c39d183cf33cec5fca
-              command: ["python", "-m", "sre_crews.chaos_runner.skill_eval", "--live"]
+              # Tolerance 6: a no-op skill PR (homelab-agents #97) moved every
+              # fault by +1 to +4.3 points at 3 samples, temperature 0.7, so a
+              # tighter gate fails harmless PRs by chance.
+              command:
+                ["python", "-m", "sre_crews.chaos_runner.skill_eval", "--live", "--tolerance", "6"]
               env:
                 - name: LAB_GATEWAY_URL
                   value: http://litellm.llm-gateway.svc:4000
