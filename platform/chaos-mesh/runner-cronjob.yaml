@@ -141,3 +141,7 @@ data:
     output_dir: /tmp/chaos-runner
     # After each cycle, propose one lesson per shortfall as a skill PR.
     retro: true
+    # Game-day mode (playbook 11 step 4): fingerprint the harness before each
+    # cycle against game-days/gd2/harness.json (written by the first cycle) and
+    # refuse to run with Hermes memory on. Revert after the disarm.
+    game_day: gd2
