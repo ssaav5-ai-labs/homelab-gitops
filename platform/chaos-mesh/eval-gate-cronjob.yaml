@@ -4,16 +4,15 @@
 # each, gateway alias "code") and posts the eval-gate commit status.
 # It reads records and posts statuses as homelab-chaos-retro, and needs only
 # that App's key and the gateway key from the runner's Secret.
-# Starts suspended: unsuspend once the chaos gateway key allows "code":
-#   kubectl -n chaos patch cronjob skill-eval-gate -p '{"spec":{"suspend":false}}'
-# (or set suspend: false here).
+# The chaos gateway key allows "code" (added 2026-12-13 with /key/update). To
+# pause the gate, set suspend: true here.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: skill-eval-gate
   namespace: chaos
 spec:
-  suspend: true
+  suspend: false
   schedule: "*/15 * * * *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
