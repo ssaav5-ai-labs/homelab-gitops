@@ -33,7 +33,7 @@ spec:
                       - large
       containers:
         - name: lab-actions
-          image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-f54c5d3@sha256:adafbbb4e5ee947a7c13c2ea6f1740a0cc9513905988e11f31b9e9af89df5bd7
+          image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-615d052@sha256:28d65750eb6a3d2c0ff360b8d7605e807b85ea68beeac58c504a106dae92fedb
           command: ["python", "-m", "sre_crews.lab_actions"]
           env:
             - name: LAB_ACTIONS_TOKEN

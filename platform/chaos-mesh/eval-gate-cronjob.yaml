@@ -1,0 +1,85 @@
+# Skill eval gate (ADR-0044, homelab-agents #80). Every 15 minutes it finds open
+# homelab-agents PRs that change hermes-skills/ and have no eval-gate status
+# yet, replays recorded episodes with the base and the PR's skills (3 samples
+# each, gateway alias "code") and posts the eval-gate commit status.
+# It reads records and posts statuses as homelab-chaos-retro, and needs only
+# that App's key and the gateway key from the runner's Secret.
+# Starts suspended: unsuspend once the chaos gateway key allows "code":
+#   kubectl -n chaos patch cronjob skill-eval-gate -p '{"spec":{"suspend":false}}'
+# (or set suspend: false here).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: skill-eval-gate
+  namespace: chaos
+spec:
+  suspend: true
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 3600
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app: skill-eval-gate
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          nodeSelector:
+            homelab.io/size: large
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: eval
+              image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-615d052@sha256:28d65750eb6a3d2c0ff360b8d7605e807b85ea68beeac58c504a106dae92fedb
+              command: ["python", "-m", "sre_crews.chaos_runner.skill_eval", "--live"]
+              env:
+                - name: LAB_GATEWAY_URL
+                  value: http://litellm.llm-gateway.svc:4000
+                - name: SKILL_EVAL_MODEL
+                  value: code
+                # homelab-chaos-retro: reads homelab-chaos-records, posts statuses
+                # on homelab-agents (same org installation; not secret).
+                - name: GITHUB_APP_ID
+                  value: "6062743"
+                - name: GITHUB_APP_INSTALLATION_ID
+                  value: "189139564"
+                - name: EVAL_GITHUB_APP_INSTALLATION_ID
+                  value: "189139564"
+                - name: GITHUB_APP_PRIVATE_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: chaos-runner
+                      key: GITHUB_APP_PRIVATE_KEY
+                - name: CHAOS_GATEWAY_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: chaos-runner
+                      key: CHAOS_GATEWAY_KEY
+              resources:
+                requests:
+                  cpu: 20m
+                  memory: 96Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: tmp
+              emptyDir:
+                sizeLimit: 64Mi

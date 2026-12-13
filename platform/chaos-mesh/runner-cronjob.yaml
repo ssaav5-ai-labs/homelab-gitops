@@ -46,7 +46,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: runner
-              image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-f54c5d3@sha256:adafbbb4e5ee947a7c13c2ea6f1740a0cc9513905988e11f31b9e9af89df5bd7
+              image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-615d052@sha256:28d65750eb6a3d2c0ff360b8d7605e807b85ea68beeac58c504a106dae92fedb
               command: ["python", "-m", "sre_crews.chaos_runner"]
               env:
                 - name: CHAOS_RUNNER_CONFIG
@@ -73,6 +73,19 @@ spec:
                   value: "6062743"
                 - name: GITHUB_APP_INSTALLATION_ID
                   value: "189139564"
+                # The retro crew (ADR-0044, homelab-agents #82) opens skill-lesson
+                # PRs on homelab-agents as the same App: it runs in this pod, so a
+                # second App's key would sit in the same Secret. protect-main still
+                # needs code-owner review and green checks (the App can't bypass).
+                - name: RETRO_GITHUB_APP_ID
+                  value: "6062743"
+                - name: RETRO_GITHUB_APP_INSTALLATION_ID
+                  value: "189139564"
+                - name: RETRO_GITHUB_APP_PRIVATE_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: chaos-runner
+                      key: GITHUB_APP_PRIVATE_KEY
               # CHAOS_GATEWAY_KEY, GITHUB_APP_PRIVATE_KEY, GRAFANA_TOKEN,
               # SLACK_HISTORY_TOKEN, SLACK_APPROVALS_TOKEN (Slack app
               # "Game Day Approvals": chat:write, groups:history; a member of
@@ -126,3 +139,5 @@ data:
         - {fault: F8, namespace: chaos-lab-b}
     argocd_apps: {chaos-lab: chaos-lab, chaos-lab-b: chaos-lab-b}
     output_dir: /tmp/chaos-runner
+    # After each cycle, propose one lesson per shortfall as a skill PR.
+    retro: true
