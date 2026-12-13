@@ -64,6 +64,11 @@ approvals:
     - "*curl*|*sh*"
     - "*wget*|*sh*"
 command_allowlist: []
+# Game-day mode (ADR-0044, playbook 11 step 4): memory off so nothing but
+# skills carries over between game day 2's cycles. Revert after the disarm.
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
 skills:
   # external_dirs is NOT managed — v0.22.7 ignores it in managed scope.
   # It is set in /opt/data/config.yaml by the seed init container at every start
