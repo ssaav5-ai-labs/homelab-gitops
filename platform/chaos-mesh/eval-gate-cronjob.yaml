@@ -39,7 +39,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: eval
-              image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-8e4605a@sha256:01f95364d4b66a59111247fe910bfb4a3ba94e03e6da78c39d183cf33cec5fca
+              image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-9b81ea5@sha256:d0a02f9cbeae6c4b3e3b9acf96fb5983137aae6ed4eaf6469fadccd23b5514a9
               # Tolerance 6: a no-op skill PR (homelab-agents #97) moved every
               # fault by +1 to +4.3 points at 3 samples, temperature 0.7, so a
               # tighter gate fails harmless PRs by chance.
