@@ -195,6 +195,41 @@ spec:
                 - SETUID
                 - SETGID
                 - KILL
+        # Skill exporter (ADR-0044, homelab-agents #79): turns Hermes's pending
+        # skill writes (skills.write_approval) into PRs on homelab-agents as the
+        # homelab-skill-exporter App, then deletes the exported records. Its key
+        # is in its own Secret, so the hermes container can't read it.
+        - name: skill-exporter
+          image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-615d052@sha256:28d65750eb6a3d2c0ff360b8d7605e807b85ea68beeac58c504a106dae92fedb
+          command: ["python", "-m", "sre_crews.skill_exporter", "--live", "--interval", "60"]
+          env:
+            - name: HERMES_HOME
+              value: /opt/data
+            - name: EXPORTER_GITHUB_APP_ID
+              value: "6197204"
+            - name: EXPORTER_GITHUB_APP_INSTALLATION_ID
+              value: "192435309"
+          envFrom:
+            - secretRef:
+                name: hermes-exporter
+          volumeMounts:
+            - name: hermes-data
+              mountPath: /opt/data
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 192Mi
+          securityContext:
+            runAsUser: 10000
+            runAsGroup: 10000
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
       volumes:
         - name: hermes-data
           persistentVolumeClaim:
