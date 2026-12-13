@@ -6,6 +6,7 @@ resources:
   - runner-rbac.yaml
   - runner-networkpolicy.yaml
   - runner-cronjob.yaml
+  - eval-gate-cronjob.yaml
 # The runner's Secret (SOPS). Shawn uncomments this with runner-secret.enc.yaml:
 generators:
   - runner-secret-generator.yaml
