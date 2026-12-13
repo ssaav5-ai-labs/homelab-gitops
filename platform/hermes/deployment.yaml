@@ -44,6 +44,15 @@ spec:
               echo "$(cat kubectl.sha256)  kubectl" | sha256sum -c
               chmod +x /tmp/kubectl
               cp /tmp/kubectl /tools/kubectl
+              # jq: Hermes reaches for it when reading kubectl JSON (game day 2
+              # cycle 1 hit "jq: command not found"). Checked against the release's
+              # published checksums, like kubectl above.
+              JQ_VERSION=1.8.1
+              curl -fsSLo /tmp/jq-linux-amd64 "https://github.com/jqlang/jq/releases/download/jq-${JQ_VERSION}/jq-linux-amd64"
+              curl -fsSLo /tmp/jq.sha256 "https://github.com/jqlang/jq/releases/download/jq-${JQ_VERSION}/sha256sum.txt"
+              grep ' jq-linux-amd64$' /tmp/jq.sha256 | sha256sum -c
+              chmod +x /tmp/jq-linux-amd64
+              cp /tmp/jq-linux-amd64 /tools/jq
           volumeMounts:
             - name: tools
               mountPath: /tools
@@ -59,6 +68,13 @@ spec:
               # terminal.cwd points at /opt/data/work; create it and hand it to the
               # hermes user (UID 10000) before Hermes starts, or it can't write there.
               mkdir -p /opt/data/work && chown 10000:10000 /opt/data/work
+              # A kubeconfig left in Hermes's home (Nov 8, a fixed token that has
+              # since expired) overrode the pod's own service-account token: every
+              # kubectl call was Unauthorized in game day 2 cycle 1. Keep it aside,
+              # not deleted; KUBECONFIG below stops any future file being used.
+              if [ -f /opt/data/home/.kube/config ]; then
+                mv /opt/data/home/.kube/config /opt/data/home/.kube/config.stale-$(date +%Y%m%d%H%M%S)
+              fi
               # Copy the poller script into Hermes' script dir (Git wins on restart).
               mkdir -p /opt/data/scripts
               cp /scripts-source/grafana-alerts.py /opt/data/scripts/grafana-alerts.py
@@ -137,6 +153,9 @@ spec:
           image: nousresearch/hermes-agent:v0.22.7@sha256:a86ace4d4177485ce136c1160ad65a641211268e733e7ea6078fe6761bacb06e
           args: ["gateway", "run"]
           env:
+            # kubectl uses the pod's service-account token, never a file in $HOME.
+            - name: KUBECONFIG
+              value: /dev/null
             - name: HERMES_MANAGED_DIR
               value: /etc/hermes-managed
             - name: GRAFANA_ALERTS_URL
@@ -174,6 +193,9 @@ spec:
             - name: tools
               mountPath: /usr/local/bin/kubectl
               subPath: kubectl
+            - name: tools
+              mountPath: /usr/local/bin/jq
+              subPath: jq
             - name: hermes-soul
               mountPath: /opt/data/SOUL.md
               subPath: SOUL.md
