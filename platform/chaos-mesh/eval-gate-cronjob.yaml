@@ -20,7 +20,10 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 0
-      activeDeadlineSeconds: 3600
+      # 3 h: replays grow with every recorded episode. After gd2b's cycle 1 one
+      # skill PR takes about an hour (3 samples a side, ~30 s a replay), and one
+      # job checks every open skill PR in turn. 1 h killed it before it posted.
+      activeDeadlineSeconds: 10800
       ttlSecondsAfterFinished: 86400
       template:
         metadata:
