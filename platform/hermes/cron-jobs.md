@@ -49,6 +49,14 @@ kubectl -n hermes exec deploy/hermes -c hermes -- hermes cron run grafana-alerts
 kubectl -n hermes exec deploy/hermes -c hermes -- hermes cron doctor
 ```
 
+## Job-search (paused 2026-12-15)
+
+The job-search agent is shelved: `job-triage` is suspended and the `job-search` MCP
+server is scaled to 0 (`platform/job-search`). Pause or remove `job-search-daily` and
+`job-search-friday` in Hermes (find them with `hermes cron list`) so they don't post
+"unavailable" every day. To resume, revert the pause in `platform/job-search` and
+re-enable or re-create the two jobs with the commands below.
+
 ## Job-search daily (07:30 Europe/Dublin Mon--Fri)
 
 Calls `todays_matches` and posts the top 5 to `#job-search` (`slack:C0CHR5N4GDB`).
