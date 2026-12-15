@@ -15,7 +15,7 @@ spec:
   # Suspended while a game-day cycle runs, on only in the learning window
   # between cycles: the gate's replays share the chaos gateway key, and on
   # 2026-12-14 they spent its $5 budget mid-cycle, so judges failed and scored 0.
-  suspend: false
+  suspend: true
   schedule: "*/15 * * * *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
