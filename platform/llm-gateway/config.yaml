@@ -81,3 +81,11 @@ model_list:
     litellm_params:
       model: openrouter/anthropic/claude-sonnet-5.5
       drop_params: true
+  # Cross-model design review (handbook ADR-0046). A different model family
+  # from the author: Claude writes the design PRs, this alias reviews them.
+  # Called only by the devbox `review-pr` script, on its own gateway key with
+  # its own budget. Inputs are public repo content only.
+  - model_name: review
+    litellm_params:
+      model: openrouter/openai/gpt-6.3-astra
+      drop_params: true
