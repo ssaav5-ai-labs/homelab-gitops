@@ -6,7 +6,11 @@
 
 Part of [ssaav5-ai-labs](https://github.com/ssaav5-ai-labs): an AI-run homelab where agents operate Kubernetes behind human approval gates.
 
-<!-- screenshot: Argo CD applications view, all Synced/Healthy (docs/img/argocd-apps.png) -->
+<!-- screenshot: Argo CD applications view, all Synced/Healthy (docs/assets/argocd-apps.png) -->
+
+![chaos-lab alert rules in Grafana Cloud, synced from this repo by CI: SLO burn-rate, OOM, traffic-failing and pod-not-ready rules](docs/assets/grafana-chaos-lab-alerts.png)
+
+<sub>Alert rules for the game-day app, written in this repo and synced to Grafana Cloud by CI. Multi-window burn-rate alerts on a 99% SLO plus fast symptom alerts.</sub>
 
 ## What this shows
 
