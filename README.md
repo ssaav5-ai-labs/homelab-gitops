@@ -6,7 +6,7 @@
 
 Part of [ssaav5-ai-labs](https://github.com/ssaav5-ai-labs): an AI-run homelab where agents operate Kubernetes behind human approval gates.
 
-<!-- screenshot: Argo CD applications view, all Synced/Healthy (docs/assets/argocd-apps.png) -->
+![Argo CD applications view: every app in the lab, from Argo CD itself to Hermes and Chaos Mesh, managed from this repo](docs/assets/argocd-apps.png)
 
 ![chaos-lab alert rules in Grafana Cloud, synced from this repo by CI: SLO burn-rate, OOM, traffic-failing and pod-not-ready rules](docs/assets/grafana-chaos-lab-alerts.png)
 
