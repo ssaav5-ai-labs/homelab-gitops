@@ -4,7 +4,7 @@
 
 **Everything running on the k3s cluster, declared in Git and applied by Argo CD. People and AI agents change the cluster the same way: a reviewed pull request.**
 
-Part of [ssaav5-ai-labs](https://github.com/ssaav5-ai-labs): an AI-run homelab where agents operate Kubernetes behind human approval gates.
+Part of [ssaav5-ai-labs](https://github.com/ssaav5-ai-labs): an AI-native platform engineering lab, production-inspired, where AI agents operate Kubernetes behind human approval gates.
 
 ![Argo CD applications view: every app in the lab, from Argo CD itself to Hermes and Chaos Mesh, managed from this repo](docs/assets/argocd-apps.png)
 
