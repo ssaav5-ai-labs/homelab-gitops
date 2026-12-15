@@ -4,7 +4,8 @@ metadata:
   name: egress-proxy
   namespace: career
 spec:
-  replicas: 1
+  # Paused 2026-12-15 with job-search; only job-search uses it. Set 1 to resume.
+  replicas: 0
   strategy:
     type: Recreate
   selector:

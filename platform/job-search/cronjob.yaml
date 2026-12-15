@@ -4,6 +4,8 @@ metadata:
   name: job-triage
   namespace: career
 spec:
+  # Paused 2026-12-15 (job-search agent shelved). Set false to resume.
+  suspend: true
   schedule: "0 7 * * *"
   timeZone: Europe/Dublin
   concurrencyPolicy: Forbid
