@@ -71,11 +71,14 @@ spec:
                     secretKeyRef:
                       name: chaos-runner
                       key: GITHUB_APP_PRIVATE_KEY
+                # The "eval" key under the name the replays and judges read
+                # (ADR-0047): the gate never spends the chaos key that live
+                # cycles and their judges use.
                 - name: CHAOS_GATEWAY_KEY
                   valueFrom:
                     secretKeyRef:
                       name: chaos-runner
-                      key: CHAOS_GATEWAY_KEY
+                      key: EVAL_GATEWAY_KEY
               resources:
                 requests:
                   cpu: 20m
