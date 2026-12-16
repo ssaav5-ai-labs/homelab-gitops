@@ -147,6 +147,7 @@ spec:
             namespace: chaos-lab
           annotations:
             summary: "chaos-lab is burning its 99% error budget 14.4x too fast (1h and 5m windows)"
+            runbook_url: "https://github.com/ssaav5-ai-labs/homelab-agents/blob/main/hermes-skills/alert-triage/runbooks/ChaosLabBurnFast.md"
         - alert: ChaosLabBurnSlow
           expr: |
             (
@@ -164,6 +165,7 @@ spec:
             namespace: chaos-lab
           annotations:
             summary: "chaos-lab is burning its 99% error budget 6x too fast (6h and 30m windows)"
+            runbook_url: "https://github.com/ssaav5-ai-labs/homelab-agents/blob/main/hermes-skills/alert-triage/runbooks/ChaosLabBurnSlow.md"
         # Both sacrificial namespaces (ADR-0043). The namespace label comes from the
         # series, not a fixed label, so B1's alerts name two namespaces.
         # F3: a container in the lab was OOM-killed in the last 10 minutes. Grafana's
@@ -179,6 +181,7 @@ spec:
             severity: warning
           annotations:
             summary: "a container in {{ $labels.namespace }} was OOM-killed in the last 10 minutes"
+            runbook_url: "https://github.com/ssaav5-ai-labs/homelab-agents/blob/main/hermes-skills/alert-triage/runbooks/ChaosLabOOMKilled.md"
         # Most of loadgen's requests failing right now. The burn alerts need a 1h
         # window over 14.4x the budget, which a 5-minute outage never reaches
         # (step 10 cycle 3b: F5 failed every request for 5 minutes, no alert).
@@ -194,6 +197,7 @@ spec:
             namespace: chaos-lab
           annotations:
             summary: "more than half of loadgen's requests to podinfo in chaos-lab are failing"
+            runbook_url: "https://github.com/ssaav5-ai-labs/homelab-agents/blob/main/hermes-skills/alert-triage/runbooks/ChaosLabTrafficFailing.md"
         # scope="deployment" on the no-podinfo-Ready branches: without it their
         # labels ({namespace}) are a subset of a pod series' ({namespace, pod}), and
         # Grafana's math step on a converted rule matches subsets, so one pod came
@@ -210,3 +214,4 @@ spec:
             severity: warning
           annotations:
             summary: "a pod in {{ $labels.namespace }} has not been Ready for 5 minutes, or no podinfo pod there is Ready"
+            runbook_url: "https://github.com/ssaav5-ai-labs/homelab-agents/blob/main/hermes-skills/alert-triage/runbooks/ChaosLabPodNotReady.md"
