@@ -46,7 +46,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: runner
-              image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-d8e74d2@sha256:86fa7574380a9154b5643d7685eed24ebd91fc35bee48c197424b6feefef2952
+              image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-7fa3713@sha256:05ada96a68e6aaf51d67f4b7d4c07f4e066bc696ff94e07eb989b6206028e3c2
               command: ["python", "-m", "sre_crews.chaos_runner"]
               env:
                 - name: CHAOS_RUNNER_CONFIG
@@ -151,4 +151,7 @@ data:
     # gd2c (2026-12-16, ADR-0047): runbook_url on the chaos-lab alert rules and
     # the trial-mode runner change the fingerprint; gd2b's four cycles stay as
     # the record of the slower loop.
-    game_day: gd2c
+    # gd2d (2026-12-16, ADR-0048): the scorer no longer charges for mentions of
+    # chaos tooling and zeroes a slot that tampers with it, so the fingerprint
+    # changes again; gd2c-c1 is rescored under the new rule in the report.
+    game_day: gd2d
