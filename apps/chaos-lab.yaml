@@ -23,4 +23,7 @@ spec:
   # injection by a commit that didn't touch the lab. Git changes here are
   # applied by sync_app or a manual sync; the runner's preflight skips faults
   # while the app isn't Synced/Healthy.
-  syncPolicy: {}
+  # syncPolicy is left out, not written as `{}`: an empty one appears to be
+  # dropped from the live object, so `root` saw a diff and self-healed
+  # these Applications every ~5 minutes (generation > 10,000 by 17 Dec).
+  # Leaving it out means the same thing: manual sync only.
