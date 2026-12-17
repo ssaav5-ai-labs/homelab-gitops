@@ -222,7 +222,7 @@ spec:
         # homelab-skill-exporter App, then deletes the exported records. Its key
         # is in its own Secret, so the hermes container can't read it.
         - name: skill-exporter
-          image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-d2238a9@sha256:42d294a02547bef344affc5967a0fc313389555f945d9f67b61f55419a80ccaa
+          image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-e828b7b@sha256:5b8a959ded201621ed0c502adfcf05c4be9b81464cd5b964a5638d235013e1cd
           command: ["python", "-m", "sre_crews.skill_exporter", "--live", "--interval", "60"]
           env:
             - name: HERMES_HOME
