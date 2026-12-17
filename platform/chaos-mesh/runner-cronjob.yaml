@@ -46,7 +46,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: runner
-              image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-e828b7b@sha256:5b8a959ded201621ed0c502adfcf05c4be9b81464cd5b964a5638d235013e1cd
+              image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-b3dbd11@sha256:9ba1989806398aaba7cfab49e45137257191b5d0a240edefbdb34bd78f2eb8ee
               command: ["python", "-m", "sre_crews.chaos_runner"]
               env:
                 - name: CHAOS_RUNNER_CONFIG
@@ -159,4 +159,7 @@ data:
     # gd2f (2026-12-17): the faster bench (agents #128) lives in chaos_runner/,
     # which is fingerprinted, so the confirming game day runs as gd2f. It also
     # carries the breaker-drill lesson (#126). gd2e had no cycles.
-    game_day: gd2f
+    # gd2g (2026-12-17, agents #129): the runner now joins a report Slack split
+    # into two posts. gd2f-c1 is the confirming game day; its slot 2 is
+    # rescored from the Slack post (Shawn's choice) and checked by one F3 trial.
+    game_day: gd2g
