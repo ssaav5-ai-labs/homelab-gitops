@@ -45,7 +45,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: eval
-              image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-7fa3713@sha256:05ada96a68e6aaf51d67f4b7d4c07f4e066bc696ff94e07eb989b6206028e3c2
+              image: ghcr.io/ssaav5-ai-labs/sre-crews:sha-d2238a9@sha256:42d294a02547bef344affc5967a0fc313389555f945d9f67b61f55419a80ccaa
               # ADR-0047: 6 samples, 8 replays in flight, and a separate rule that
               # fails a rise in cites-chaos or a fall in right action (#108).
               # Tolerance 6: a no-op skill PR (homelab-agents #97) moved every
